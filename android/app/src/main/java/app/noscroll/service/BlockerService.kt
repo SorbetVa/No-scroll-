@@ -28,6 +28,7 @@ class BlockerService : AccessibilityService() {
 
     /** Tant que le voile est affiché : le service ne reçoit rien des autres applis, donc on revérifie. */
     private val recheck = Runnable { scan() }
+    private val settledScan = Runnable { scan() }
     private val delayedScan = Runnable { scanPending = false; scan() }
 
     override fun onServiceConnected() {
@@ -84,8 +85,11 @@ class BlockerService : AccessibilityService() {
         if (!Detector.isLarge(Rect().also(source::getBoundsInScreen).toBox(), screen)) return
         val deltaY = if (android.os.Build.VERSION.SDK_INT >= 28) event.scrollDeltaY else 0
         val mode = settings.mode(app)
-        val box = sessions.getValue(app).onViewerScroll(mode, event.fromIndex, deltaY, SystemClock.uptimeMillis())
-        if (box != null) apply(box)
+        val box = sessions.getValue(app).onViewerScroll(mode, event.fromIndex, event.toIndex, deltaY, SystemClock.uptimeMillis())
+        if (box != null) return apply(box)
+        // Revérifie une fois le doigt relevé, au cas où la liste s'arrête entre deux vidéos.
+        handler.removeCallbacks(settledScan)
+        handler.postDelayed(settledScan, Session.STRADDLE_MS + 100)
     }
 
     private fun apply(box: Box?) {

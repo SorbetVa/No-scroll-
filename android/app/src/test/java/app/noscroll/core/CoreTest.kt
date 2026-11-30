@@ -57,8 +57,8 @@ class CoreTest {
         s.onScreen(Mode.SCROLL, Screen.Conversation, 0)
         s.onScreen(Mode.SCROLL, Screen.Other, 60_000)
         assertNull(s.onScreen(Mode.SCROLL, viewer, 60_500))
-        assertNull(s.onViewerScroll(Mode.SCROLL, 0, 0, 60_600))
-        assertEquals(full, s.onViewerScroll(Mode.SCROLL, 1, 0, 65_000))
+        assertNull(s.onViewerScroll(Mode.SCROLL, 0, 0, 0, 60_600))
+        assertEquals(full, s.onViewerScroll(Mode.SCROLL, 1, 1, 0, 65_000))
         assertEquals(full, s.onScreen(Mode.SCROLL, viewer, 65_100))
         s.onScreen(Mode.SCROLL, Screen.Conversation, 70_000)
         assertNull(s.onScreen(Mode.SCROLL, viewer, 71_000))
@@ -68,8 +68,8 @@ class CoreTest {
         val s = Session()
         s.onScreen(Mode.SCROLL, Screen.Conversation, 0)
         s.onScreen(Mode.SCROLL, viewer, 100)
-        assertNull(s.onViewerScroll(Mode.SCROLL, -1, 100, 2000))
-        assertNotNull(s.onViewerScroll(Mode.SCROLL, -1, 250, 2100))
+        assertNull(s.onViewerScroll(Mode.SCROLL, -1, -1, 100, 2000))
+        assertNotNull(s.onViewerScroll(Mode.SCROLL, -1, -1, 250, 2100))
     }
 
     @Test fun `video recue bloquee si demande`() {
@@ -83,5 +83,24 @@ class CoreTest {
         s.onScreen(Mode.SCROLL, Screen.Conversation, 0)
         s.onScreen(Mode.SCROLL, Screen.Other, 1000)
         assertEquals(full, s.onScreen(Mode.SCROLL, viewer, 9000))
+    }
+
+    @Test fun `arret entre deux videos bloque, petit glissement tolere`() {
+        val s = Session()
+        s.onScreen(Mode.SCROLL, Screen.Conversation, 0)
+        s.onScreen(Mode.SCROLL, viewer, 100)
+        assertNull(s.onViewerScroll(Mode.SCROLL, 0, 1, 0, 5000))
+        assertNull(s.onViewerScroll(Mode.SCROLL, 0, 0, 0, 5300))
+        assertNull(s.onScreen(Mode.SCROLL, viewer, 9000))
+        assertNull(s.onViewerScroll(Mode.SCROLL, 0, 1, 0, 10_000))
+        assertEquals(full, s.onScreen(Mode.SCROLL, viewer, 10_600))
+    }
+
+    @Test fun `retour vers la video precedente bloque`() {
+        val s = Session()
+        s.onScreen(Mode.SCROLL, Screen.Conversation, 0)
+        s.onScreen(Mode.SCROLL, viewer, 100)
+        assertNull(s.onViewerScroll(Mode.SCROLL, 3, 3, 0, 200))
+        assertEquals(full, s.onViewerScroll(Mode.SCROLL, 2, 2, 0, 5000))
     }
 }

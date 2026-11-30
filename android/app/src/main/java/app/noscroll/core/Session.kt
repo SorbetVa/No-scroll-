@@ -8,6 +8,9 @@ class Session {
     private var baseline: Int? = null
     private var travelled = 0
     private var scrolledAway = false
+
+    /** Depuis quand une autre vidéo est partiellement visible. */
+    private var straddlingSince: Long? = null
     private var viewer: Box? = null
 
     /** Zone à couvrir, ou null s'il ne faut rien bloquer. */
@@ -31,19 +34,23 @@ class Session {
                 otherSince = null
                 if (viewerSince == null) viewerSince = now
                 viewer = screen.box
+                straddlingSince?.let { if (now - it >= STRADDLE_MS) scrolledAway = true }
                 return decide(mode)
             }
         }
     }
 
-    /** Le lecteur a défilé. [index] vaut -1 si l'application ne le donne pas. */
-    fun onViewerScroll(mode: Mode, index: Int, deltaY: Int, now: Long): Box? {
+    /** Le lecteur a défilé. [first] et [last] sont les pages visibles, -1 si l'application ne les donne pas. */
+    fun onViewerScroll(mode: Mode, first: Int, last: Int, deltaY: Int, now: Long): Box? {
         val since = viewerSince
         if (viewer == null || since == null) return null
         if (now - since < SETTLE_MS) {
-            if (index >= 0) baseline = index
-        } else if (index >= 0) {
-            if (index != (baseline ?: 0)) scrolledAway = true
+            if (first >= 0) baseline = first
+        } else if (first >= 0) {
+            val start = baseline ?: 0
+            if (first > start || (last in 0 until start)) scrolledAway = true
+            val straddling = first < start || last > start
+            straddlingSince = if (straddling) straddlingSince ?: now else null
         } else {
             travelled += deltaY
             if (kotlin.math.abs(travelled) > MAX_TRAVEL_PX) scrolledAway = true
@@ -63,12 +70,14 @@ class Session {
         baseline = null
         travelled = 0
         scrolledAway = false
+        straddlingSince = null
         viewer = null
     }
 
     companion object {
         const val MAX_GAP_MS = 1500L
         const val SETTLE_MS = 800L
+        const val STRADDLE_MS = 500L
         const val MAX_TRAVEL_PX = 300
     }
 }
