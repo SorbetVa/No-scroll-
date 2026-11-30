@@ -7,6 +7,6 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/service_description"
     android:isAccessibilityTool="false"
-    android:notificationTimeout="100"
+    android:notificationTimeout="30"
     android:packageNames="com.instagram.android,com.google.android.youtube,com.zhiliaoapp.musically,com.ss.android.ugc.trill"
     android:settingsActivity="app.noscroll.MainActivity" />

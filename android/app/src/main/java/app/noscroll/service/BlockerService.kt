@@ -149,7 +149,7 @@ class BlockerService : AccessibilityService() {
     private fun Rect.toBox() = Box(left, top, right, bottom)
 
     private companion object {
-        const val SCAN_INTERVAL_MS = 200L
+        const val SCAN_INTERVAL_MS = 120L
         const val RECHECK_MS = 400L
         const val MAX_NODES = 1500
         const val MAX_DEPTH = 50

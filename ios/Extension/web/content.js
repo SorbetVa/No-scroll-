@@ -3,7 +3,7 @@
   const site = NoScrollRules.site(location.hostname);
   if (!site) return;
   const blocked = NoScrollRules.createTracker(site);
-  let mode = "scroll";
+  let mode = "all";
   let veil = null;
   const [title, quit] = NoScrollTexts[(navigator.language || "en").slice(0, 2)] ?? NoScrollTexts.en;
 
@@ -31,8 +31,21 @@
     setVeil(blocked(location.pathname, mode));
   }
 
-  api.storage.local.get(site).then((s) => { mode = s[site] ?? "scroll"; tick(); });
-  api.storage.onChanged.addListener((c) => { if (c[site]) { mode = c[site].newValue; tick(); } });
+  api.storage.local.get(site).then((s) => { mode = s[site] ?? "all"; tick(); });
+  api.storage.onChanged.addListener((c) => { if (c[site]) { mode = c[site].newValue ?? "all"; tick(); } });
   // Ces sites changent de page sans rechargement.
-  setInterval(tick, 300);
+  setInterval(tick, 100);
+  addEventListener("popstate", tick);
+  // Un lien vers une vidéo bloquée ne s'ouvre pas : rien ne s'affiche, même un instant.
+  addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || mode === "off") return;
+    const url = new URL(a.href, location.href);
+    if (NoScrollRules.site(url.hostname) !== site) return;
+    const k = NoScrollRules.kind(site, url.pathname);
+    if (k === "feed" || (mode === "all" && k !== "other")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
 })();

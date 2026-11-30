@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name         NoScroll
 // @description  Bloque les reels, Shorts et flux TikTok sur le web.
-// @version      0.1.0
+// @version      0.2.0
+// @updateURL    https://raw.githubusercontent.com/SorbetVa/No-scroll-/main/docs/noscroll.user.js
+// @downloadURL  https://raw.githubusercontent.com/SorbetVa/No-scroll-/main/docs/noscroll.user.js
 // @license      GPL-3.0-or-later
 // @match        *://*.instagram.com/*
 // @match        *://*.tiktok.com/*
@@ -12,11 +14,11 @@
 // ==/UserScript==
 (function () {
   // RÉGLAGES : "off" = rien, "scroll" = bloquer le scroll, "all" = bloquer aussi les vidéos reçues.
-  const MODES = { instagram: "scroll", tiktok: "scroll", youtube: "scroll" };
+  const MODES = { instagram: "all", tiktok: "all", youtube: "all" };
 
   const scope = { browser: { storage: { local: { get: async () => MODES }, onChanged: { addListener() {} } } } };
   const sheet = new CSSStyleSheet();
-  sheet.replaceSync("#noscroll-veil { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #000; color: #fff; font: 22px system-ui; touch-action: none; }\n#noscroll-veil button { padding: 14px 28px; border: 0; border-radius: 26px; background: #fff; color: #000; font: 600 17px system-ui; }\nhtml.noscroll-blocked, html.noscroll-blocked body { overflow: hidden !important; }\n/* Accès aux flux masqués */\nhtml:not([data-noscroll=\"off\"]) a[href^=\"/reels/\"],\nhtml:not([data-noscroll=\"off\"]) ytm-reel-shelf-renderer,\nhtml:not([data-noscroll=\"off\"]) ytm-shorts-lockup-view-model,\nhtml:not([data-noscroll=\"off\"]) ytd-reel-shelf-renderer,\nhtml:not([data-noscroll=\"off\"]) ytd-rich-shelf-renderer[is-shorts],\nhtml:not([data-noscroll=\"off\"]) .pivot-shorts { display: none !important; }");
+  sheet.replaceSync("#noscroll-veil { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #000; color: #fff; font: 22px system-ui; touch-action: none; }\n#noscroll-veil button { padding: 14px 28px; border: 0; border-radius: 26px; background: #fff; color: #000; font: 600 17px system-ui; }\nhtml.noscroll-blocked, html.noscroll-blocked body { overflow: hidden !important; }\n/* Accès aux flux masqués */\nhtml:not([data-noscroll=\"off\"]) a[href^=\"/reels/\"],\nhtml:not([data-noscroll=\"off\"]) ytm-reel-shelf-renderer,\nhtml:not([data-noscroll=\"off\"]) ytm-shorts-lockup-view-model,\nhtml:not([data-noscroll=\"off\"]) ytd-reel-shelf-renderer,\nhtml:not([data-noscroll=\"off\"]) ytd-rich-shelf-renderer[is-shorts],\nhtml:not([data-noscroll=\"off\"]) .pivot-shorts,\nhtml[data-noscroll=\"all\"] a[href^=\"/shorts/\"] { display: none !important; }");
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
   (function (globalThis) {
@@ -110,7 +112,7 @@ globalThis.NoScrollTexts = {
   const site = NoScrollRules.site(location.hostname);
   if (!site) return;
   const blocked = NoScrollRules.createTracker(site);
-  let mode = "scroll";
+  let mode = "all";
   let veil = null;
   const [title, quit] = NoScrollTexts[(navigator.language || "en").slice(0, 2)] ?? NoScrollTexts.en;
 
@@ -138,10 +140,23 @@ globalThis.NoScrollTexts = {
     setVeil(blocked(location.pathname, mode));
   }
 
-  api.storage.local.get(site).then((s) => { mode = s[site] ?? "scroll"; tick(); });
-  api.storage.onChanged.addListener((c) => { if (c[site]) { mode = c[site].newValue; tick(); } });
+  api.storage.local.get(site).then((s) => { mode = s[site] ?? "all"; tick(); });
+  api.storage.onChanged.addListener((c) => { if (c[site]) { mode = c[site].newValue ?? "all"; tick(); } });
   // Ces sites changent de page sans rechargement.
-  setInterval(tick, 300);
+  setInterval(tick, 100);
+  addEventListener("popstate", tick);
+  // Un lien vers une vidéo bloquée ne s'ouvre pas : rien ne s'affiche, même un instant.
+  addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || mode === "off") return;
+    const url = new URL(a.href, location.href);
+    if (NoScrollRules.site(url.hostname) !== site) return;
+    const k = NoScrollRules.kind(site, url.pathname);
+    if (k === "feed" || (mode === "all" && k !== "other")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
 })();
   })(scope);
 })();

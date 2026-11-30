@@ -17,7 +17,7 @@ for (const [site, name] of [["instagram", "Instagram"], ["tiktok", "TikTok"], ["
   document.getElementById("sites").append(section);
 
   api.storage.local.get(site).then((s) => {
-    const mode = s[site] ?? "scroll";
+    const mode = s[site] ?? "all";
     block.input.checked = mode !== "off";
     messages.input.checked = mode === "all";
     section.classList.toggle("on", block.input.checked);

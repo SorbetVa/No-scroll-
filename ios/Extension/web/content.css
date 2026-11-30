@@ -7,4 +7,5 @@ html:not([data-noscroll="off"]) ytm-reel-shelf-renderer,
 html:not([data-noscroll="off"]) ytm-shorts-lockup-view-model,
 html:not([data-noscroll="off"]) ytd-reel-shelf-renderer,
 html:not([data-noscroll="off"]) ytd-rich-shelf-renderer[is-shorts],
-html:not([data-noscroll="off"]) .pivot-shorts { display: none !important; }
+html:not([data-noscroll="off"]) .pivot-shorts,
+html[data-noscroll="all"] a[href^="/shorts/"] { display: none !important; }

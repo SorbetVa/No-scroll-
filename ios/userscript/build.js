@@ -5,7 +5,9 @@ const web = (f) => fs.readFileSync(path.join(__dirname, "../Extension/web", f), 
 const out = `// ==UserScript==
 // @name         NoScroll
 // @description  Bloque les reels, Shorts et flux TikTok sur le web.
-// @version      0.1.0
+// @version      0.2.0
+// @updateURL    https://raw.githubusercontent.com/SorbetVa/No-scroll-/main/docs/noscroll.user.js
+// @downloadURL  https://raw.githubusercontent.com/SorbetVa/No-scroll-/main/docs/noscroll.user.js
 // @license      GPL-3.0-or-later
 // @match        *://*.instagram.com/*
 // @match        *://*.tiktok.com/*
@@ -16,7 +18,7 @@ const out = `// ==UserScript==
 // ==/UserScript==
 (function () {
   // RÉGLAGES : "off" = rien, "scroll" = bloquer le scroll, "all" = bloquer aussi les vidéos reçues.
-  const MODES = { instagram: "scroll", tiktok: "scroll", youtube: "scroll" };
+  const MODES = { instagram: "all", tiktok: "all", youtube: "all" };
 
   const scope = { browser: { storage: { local: { get: async () => MODES }, onChanged: { addListener() {} } } } };
   const sheet = new CSSStyleSheet();

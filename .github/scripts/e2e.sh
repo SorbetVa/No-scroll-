@@ -20,14 +20,18 @@ fail() {
 trap 'fail $LINENO' ERR
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/fixture/build/outputs/apk/debug/fixture-debug.apk
-printf '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent" value="true" /><boolean name="block_INSTAGRAM" value="true" /></map>' > settings.xml
-adb push settings.xml /data/local/tmp/settings.xml
-adb shell chmod 644 /data/local/tmp/settings.xml
-adb shell "run-as $APP mkdir -p shared_prefs"
-adb shell "run-as $APP cp /data/local/tmp/settings.xml shared_prefs/settings.xml"
-adb shell settings put secure enabled_accessibility_services $APP/app.noscroll.service.BlockerService
-adb shell settings put secure accessibility_enabled 1
-sleep 5
+configure() { # configure <réglages en plus>
+  adb shell settings put secure enabled_accessibility_services null
+  adb shell am force-stop $APP
+  echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
+  adb push settings.xml /data/local/tmp/settings.xml
+  adb shell chmod 644 /data/local/tmp/settings.xml
+  adb shell "run-as $APP mkdir -p shared_prefs"
+  adb shell "run-as $APP cp /data/local/tmp/settings.xml shared_prefs/settings.xml"
+  adb shell settings put secure enabled_accessibility_services $APP/app.noscroll.service.BlockerService
+  adb shell settings put secure accessibility_enabled 1
+  sleep 5
+}
 
 open_screen() { adb shell am start -W -n com.instagram.android/app.noscroll.fixture.FixtureActivity --es screen "$1" >/dev/null; sleep 3; }
 expect() { # expect <oui|non> <nom>
@@ -42,6 +46,7 @@ expect() { # expect <oui|non> <nom>
   [ "$seen" = "$1" ]
 }
 
+configure ''
 adb shell input keyevent HOME; sleep 2
 adb exec-out screencap -p > "$out/0-accueil.png"
 adb shell am start -W -n $APP/app.noscroll.MainActivity >/dev/null; sleep 2
@@ -50,6 +55,12 @@ open_screen home;   expect non 2-home
 open_screen reels;  expect oui 3-reels-bloques
 sleep 3;            expect oui 4-voile-stable
 adb shell input keyevent HOME; sleep 2; expect non 5-voile-retire
+# Par défaut, une vidéo reçue en message est bloquée aussi.
+open_screen thread; expect non 6-conversation
+open_screen reels;  expect oui 7-video-recue-bloquee
+adb shell input keyevent HOME; sleep 2; expect non 8-voile-retire
+# Option : vidéos reçues autorisées.
+configure '<boolean name="messages_INSTAGRAM" value="false" />'
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 bad=0
 for n in 1 2 3 4 5 6; do

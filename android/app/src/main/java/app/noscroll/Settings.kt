@@ -10,7 +10,7 @@ class Settings(context: Context) {
     fun blocked(app: TargetApp) = prefs.getBoolean("block_${app.name}", false)
     fun setBlocked(app: TargetApp, value: Boolean) = prefs.edit().putBoolean("block_${app.name}", value).apply()
 
-    fun messages(app: TargetApp) = app.hasMessages && prefs.getBoolean("messages_${app.name}", false)
+    fun messages(app: TargetApp) = app.hasMessages && prefs.getBoolean("messages_${app.name}", true)
     fun setMessages(app: TargetApp, value: Boolean) = prefs.edit().putBoolean("messages_${app.name}", value).apply()
 
     fun mode(app: TargetApp) = when {
