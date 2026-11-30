@@ -23,6 +23,7 @@ adb install -r android/fixture/build/outputs/apk/debug/fixture-debug.apk
 configure() { # configure <réglages en plus>
   adb shell settings put secure enabled_accessibility_services null
   adb shell am force-stop $APP
+  sleep 4 # Android désactive le service peu après l'arrêt forcé
   echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
   adb push settings.xml /data/local/tmp/settings.xml
   adb shell chmod 644 /data/local/tmp/settings.xml
@@ -31,6 +32,7 @@ configure() { # configure <réglages en plus>
   adb shell settings put secure enabled_accessibility_services $APP/app.noscroll.service.BlockerService
   adb shell settings put secure accessibility_enabled 1
   sleep 5
+  adb shell dumpsys accessibility | grep -q 'Bound services:{Service\[label=NoScroll'
 }
 
 open_screen() { adb shell am start -W -n com.instagram.android/app.noscroll.fixture.FixtureActivity --es screen "$1" >/dev/null; sleep 3; }
