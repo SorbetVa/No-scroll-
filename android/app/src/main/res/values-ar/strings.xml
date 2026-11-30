@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">لمسة واحدة. وداعًا للتمرير بلا نهاية.</string>
+    <string name="blocked">التمرير محظور</string>
+    <string name="free">غير محظور</string>
+    <string name="messages">حظر مقاطع الفيديو المستلمة في الرسائل أيضًا</string>
+    <string name="need_title">الخطوة الأخيرة</string>
+    <string name="need_text">فعّل NoScroll في إعدادات إمكانية الوصول ليتمكن من الحظر.</string>
+    <string name="enable">تفعيل</string>
+    <string name="blocked_scroll">التمرير محظور</string>
+    <string name="leave">خروج</string>
+    <string name="coffee_text">أقدّم هذا مجانًا لمساعدتك على التركيز، ألا يستحق فنجان قهوة؟</string>
+    <string name="coffee">ادعُني إلى قهوة</string>
+    <string name="privacy">الخصوصية</string>
+    <string name="consent_title">استخدام خدمة إمكانية الوصول</string>
+    <string name="consent_text">يستخدم NoScroll خدمة إمكانية الوصول في Android لاكتشاف فتح مشغّل مقاطع الفيديو القصيرة في Instagram أو TikTok أو YouTube وتغطيته.\n\nيقرأ نوع العناصر المعروضة وموضعها ومعرّفها، وكذلك التمرير، في هذه التطبيقات الثلاثة فقط. ولا يستخدم نص رسائلك ولا ما تكتبه.\n\nكل شيء يبقى على هاتفك: لا تُحفظ هذه المعلومات ولا تُرسل ولا تُشارك. لا يملك التطبيق إذن الوصول إلى الإنترنت.\n\nيمكنك إيقافه في أي وقت من إعدادات Android.</string>
+    <string name="consent_yes">أوافق</string>
+    <string name="consent_no">ليس الآن</string>
+    <string name="service_description">يكتشف مشغّلات الفيديو القصير في Instagram وTikTok وYouTube ويغطيها حسب اختياراتك. لا شيء يغادر هاتفك.</string>
+</resources>

@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+.idea/
+.kotlin/
+ios/*.xcodeproj
+ios/App/Info.plist
+ios/App/*.entitlements
+ios/Extension/Info.plist

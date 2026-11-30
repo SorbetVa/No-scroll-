@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">NoScroll</string>
+    <string name="app_instagram" translatable="false">Instagram</string>
+    <string name="app_tiktok" translatable="false">TikTok</string>
+    <string name="app_youtube" translatable="false">YouTube</string>
+    <string name="tagline">One tap. No more endless scrolling.</string>
+    <string name="blocked">Scrolling blocked</string>
+    <string name="free">Not blocked</string>
+    <string name="messages">Also block videos received in messages</string>
+    <string name="need_title">One last step</string>
+    <string name="need_text">Turn on NoScroll in Accessibility settings so it can block.</string>
+    <string name="enable">Turn on</string>
+    <string name="blocked_scroll">Scrolling blocked</string>
+    <string name="leave">Leave</string>
+    <string name="coffee_text">I make this for free to help you focus. That\'s worth a coffee, right?</string>
+    <string name="coffee">Buy me a coffee</string>
+    <string name="privacy">Privacy</string>
+    <string name="consent_title">Use of the accessibility service</string>
+    <string name="consent_text">NoScroll uses Android\'s accessibility service to see when a short-video player is open in Instagram, TikTok or YouTube, and to cover it.\n\nIt reads the type, position and identifier of on-screen elements, and scrolling, in these three apps only. It does not use the text of your messages or what you type.\n\nEverything stays on your phone: this information is not stored, sent or shared. The app has no internet permission.\n\nYou can turn it off at any time in Android settings.</string>
+    <string name="consent_yes">I agree</string>
+    <string name="consent_no">Not now</string>
+    <string name="service_description">Detects short-video players in Instagram, TikTok and YouTube and covers them according to your choices. Nothing leaves your phone.</string>
+</resources>

@@ -1,0 +1,10 @@
+#noscroll-veil { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #000; color: #fff; font: 22px system-ui; touch-action: none; }
+#noscroll-veil button { padding: 14px 28px; border: 0; border-radius: 26px; background: #fff; color: #000; font: 600 17px system-ui; }
+html.noscroll-blocked, html.noscroll-blocked body { overflow: hidden !important; }
+/* Accès aux flux masqués */
+html:not([data-noscroll="off"]) a[href^="/reels/"],
+html:not([data-noscroll="off"]) ytm-reel-shelf-renderer,
+html:not([data-noscroll="off"]) ytm-shorts-lockup-view-model,
+html:not([data-noscroll="off"]) ytd-reel-shelf-renderer,
+html:not([data-noscroll="off"]) ytd-rich-shelf-renderer[is-shorts],
+html:not([data-noscroll="off"]) .pivot-shorts { display: none !important; }

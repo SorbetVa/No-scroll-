@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Un clic. Fini le scroll sans fin.</string>
+    <string name="blocked">Scroll bloqué</string>
+    <string name="free">Non bloqué</string>
+    <string name="messages">Bloquer aussi les vidéos reçues en message</string>
+    <string name="need_title">Dernière étape</string>
+    <string name="need_text">Activez NoScroll dans les réglages d\'accessibilité pour qu\'il puisse bloquer.</string>
+    <string name="enable">Activer</string>
+    <string name="blocked_scroll">Scroll bloqué</string>
+    <string name="leave">Quitter</string>
+    <string name="coffee_text">Je fais ça gratos pour vous aider à vous concentrer, ça vaut bien un café !</string>
+    <string name="coffee">M\'offrir un café</string>
+    <string name="privacy">Confidentialité</string>
+    <string name="consent_title">Utilisation du service d\'accessibilité</string>
+    <string name="consent_text">NoScroll utilise le service d\'accessibilité d\'Android pour repérer l\'ouverture d\'un lecteur de vidéos courtes dans Instagram, TikTok ou YouTube, et le recouvrir.\n\nIl lit le type, la position et l\'identifiant des éléments affichés, ainsi que le défilement, dans ces trois applications uniquement. Il n\'utilise ni le texte de vos messages ni ce que vous tapez.\n\nTout reste sur votre téléphone : ces informations ne sont ni enregistrées, ni envoyées, ni partagées. L\'application n\'a pas accès à Internet.\n\nVous pouvez le désactiver à tout moment dans les réglages d\'Android.</string>
+    <string name="consent_yes">J\'accepte</string>
+    <string name="consent_no">Pas maintenant</string>
+    <string name="service_description">Repère les lecteurs de vidéos courtes dans Instagram, TikTok et YouTube et les recouvre selon vos choix. Rien ne quitte votre téléphone.</string>
+</resources>

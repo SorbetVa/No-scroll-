@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="clips_viewer_view_pager" type="id" />
+    <item name="message_list" type="id" />
+    <item name="tab_bar" type="id" />
+</resources>

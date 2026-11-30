@@ -1,0 +1,10 @@
+"tagline" = "Un tocco. Basta scroll infinito.";
+"ios_safari" = "Blocca i reel in Safari";
+"ios_safari_text" = "Apri Impostazioni › App › Safari › Estensioni, attiva NoScroll e consenti i siti. Poi scegli cosa bloccare dall'icona dell'estensione in Safari.";
+"ios_apps" = "Blocca intere app";
+"ios_pick" = "Scegli le app";
+"ios_limit" = "iOS non permette di bloccare solo i reel dentro un'app.";
+"ios_denied" = "Permesso Tempo di utilizzo negato.";
+"coffee_text" = "Lo faccio gratis per aiutarti a concentrarti. Un caffè ci sta, no?";
+"coffee" = "Offrimi un caffè";
+"thanks" = "Grazie!";

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Ein Tipp. Schluss mit endlosem Scrollen.</string>
+    <string name="blocked">Scrollen blockiert</string>
+    <string name="free">Nicht blockiert</string>
+    <string name="messages">Auch per Nachricht erhaltene Videos blockieren</string>
+    <string name="need_title">Letzter Schritt</string>
+    <string name="need_text">Aktiviere NoScroll in den Bedienungshilfen, damit es blockieren kann.</string>
+    <string name="enable">Aktivieren</string>
+    <string name="blocked_scroll">Scrollen blockiert</string>
+    <string name="leave">Verlassen</string>
+    <string name="coffee_text">Ich mache das gratis, damit du dich besser konzentrieren kannst. Das ist doch einen Kaffee wert!</string>
+    <string name="coffee">Spendier mir einen Kaffee</string>
+    <string name="privacy">Datenschutz</string>
+    <string name="consent_title">Nutzung der Bedienungshilfen</string>
+    <string name="consent_text">NoScroll nutzt die Bedienungshilfen von Android, um zu erkennen, wann in Instagram, TikTok oder YouTube ein Kurzvideo-Player geöffnet ist, und ihn zu verdecken.\n\nEs liest Typ, Position und Kennung der angezeigten Elemente sowie das Scrollen, nur in diesen drei Apps. Der Text deiner Nachrichten und deine Eingaben werden nicht verwendet.\n\nAlles bleibt auf deinem Telefon: Diese Informationen werden nicht gespeichert, gesendet oder geteilt. Die App hat keinen Internetzugriff.\n\nDu kannst es jederzeit in den Android-Einstellungen deaktivieren.</string>
+    <string name="consent_yes">Ich stimme zu</string>
+    <string name="consent_no">Nicht jetzt</string>
+    <string name="service_description">Erkennt Kurzvideo-Player in Instagram, TikTok und YouTube und verdeckt sie nach deinen Einstellungen. Nichts verlässt dein Telefon.</string>
+</resources>

@@ -1,0 +1,10 @@
+"tagline" = "Un clic. Fini le scroll sans fin.";
+"ios_safari" = "Bloquer les reels dans Safari";
+"ios_safari_text" = "Ouvrez Réglages › Apps › Safari › Extensions, activez NoScroll et autorisez les sites. Choisissez ensuite quoi bloquer depuis l'icône de l'extension dans Safari.";
+"ios_apps" = "Bloquer des applis entières";
+"ios_pick" = "Choisir les applis";
+"ios_limit" = "iOS ne permet pas de bloquer seulement les reels dans une appli.";
+"ios_denied" = "Autorisation Temps d'écran refusée.";
+"coffee_text" = "Je fais ça gratos pour vous aider à vous concentrer, ça vaut bien un café !";
+"coffee" = "M'offrir un café";
+"thanks" = "Merci !";

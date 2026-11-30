@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Un toque. Se acabó el scroll infinito.</string>
+    <string name="blocked">Scroll bloqueado</string>
+    <string name="free">Sin bloquear</string>
+    <string name="messages">Bloquear también los vídeos recibidos por mensaje</string>
+    <string name="need_title">Último paso</string>
+    <string name="need_text">Activa NoScroll en los ajustes de accesibilidad para que pueda bloquear.</string>
+    <string name="enable">Activar</string>
+    <string name="blocked_scroll">Scroll bloqueado</string>
+    <string name="leave">Salir</string>
+    <string name="coffee_text">Hago esto gratis para ayudarte a concentrarte. ¡Bien vale un café!</string>
+    <string name="coffee">Invítame a un café</string>
+    <string name="privacy">Privacidad</string>
+    <string name="consent_title">Uso del servicio de accesibilidad</string>
+    <string name="consent_text">NoScroll usa el servicio de accesibilidad de Android para detectar cuándo se abre un reproductor de vídeos cortos en Instagram, TikTok o YouTube y taparlo.\n\nLee el tipo, la posición y el identificador de los elementos en pantalla, y el desplazamiento, solo en estas tres aplicaciones. No usa el texto de tus mensajes ni lo que escribes.\n\nTodo se queda en tu teléfono: esta información no se guarda, envía ni comparte. La aplicación no tiene acceso a Internet.\n\nPuedes desactivarlo en cualquier momento en los ajustes de Android.</string>
+    <string name="consent_yes">Acepto</string>
+    <string name="consent_no">Ahora no</string>
+    <string name="service_description">Detecta los reproductores de vídeos cortos en Instagram, TikTok y YouTube y los tapa según tus preferencias. Nada sale de tu teléfono.</string>
+</resources>

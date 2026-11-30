@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:orientation="vertical" android:padding="20dp">
+    <LinearLayout android:id="@+id/main_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:minHeight="48dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium" android:textSize="20sp" />
+            <TextView android:id="@+id/state" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" />
+        </LinearLayout>
+        <Switch android:id="@+id/block" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:switchMinWidth="60dp" android:thumb="@drawable/switch_thumb" android:track="@drawable/switch_track"
+            android:saveEnabled="false" android:showText="false" />
+    </LinearLayout>
+    <Switch android:id="@+id/messages" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:minHeight="48dp" android:switchMinWidth="60dp" android:switchPadding="16dp"
+        android:saveEnabled="false" android:showText="false" android:text="@string/messages" android:textColor="@color/black" android:textSize="15sp"
+        android:thumb="@drawable/switch_thumb" android:track="@drawable/switch_track" android:visibility="gone" />
+</LinearLayout>

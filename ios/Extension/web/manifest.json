@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "NoScroll",
+  "description": "__MSG_tagline__",
+  "version": "0.1.0",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.instagram.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "rules.js",
+        "texts.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "default_locale": "en"
+}

@@ -1,0 +1,26 @@
+name: release
+# Publie l'APK signé quand on pousse un tag v*.
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Compiler et signer
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          NOSCROLL_KEYSTORE: ${{ runner.temp }}/upload.jks
+          NOSCROLL_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          NOSCROLL_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          NOSCROLL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "Secret KEYSTORE_BASE64 manquant"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$NOSCROLL_KEYSTORE"
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" android/app/build/outputs/apk/release/app-release.apk --generate-notes

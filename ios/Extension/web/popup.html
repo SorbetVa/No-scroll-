@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 16px; min-width: 290px; font: 16px system-ui; background: #000; color: #fff; }
+  h1 { margin: 0 0 12px; font-size: 22px; font-weight: 600; }
+  section { margin-bottom: 10px; padding: 8px 16px; border: 1.5px solid #474747; border-radius: 20px; transition: background .28s, color .28s; }
+  section.on { background: #fff; color: #000; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+  label.sub { font-size: 14px; } section:not(.on) label.sub { display: none; }
+  input { appearance: none; flex: none; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #757575; transition: background .2s; position: relative; }
+  input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  input:checked { background: #000; } input:checked::after { transform: translateX(20px); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style></head>
+<body><h1>NoScroll</h1><div id="sites"></div><script src="popup.js"></script></body></html>

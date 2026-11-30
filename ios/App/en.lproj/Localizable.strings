@@ -1,0 +1,10 @@
+"tagline" = "One tap. No more endless scrolling.";
+"ios_safari" = "Block reels in Safari";
+"ios_safari_text" = "Open Settings › Apps › Safari › Extensions, turn on NoScroll and allow the sites. Then choose what to block from the extension icon in Safari.";
+"ios_apps" = "Block whole apps";
+"ios_pick" = "Choose apps";
+"ios_limit" = "iOS does not allow blocking only the reels inside an app.";
+"ios_denied" = "Screen Time permission denied.";
+"coffee_text" = "I make this for free to help you focus. That's worth a coffee, right?";
+"coffee" = "Buy me a coffee";
+"thanks" = "Thank you!";

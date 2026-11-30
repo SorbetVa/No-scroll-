@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">ワンタップで、終わらないスクロールにさよなら。</string>
+    <string name="blocked">スクロールをブロック中</string>
+    <string name="free">ブロックなし</string>
+    <string name="messages">メッセージで届いた動画もブロック</string>
+    <string name="need_title">最後のステップ</string>
+    <string name="need_text">ブロックするには、ユーザー補助の設定で NoScroll をオンにしてください。</string>
+    <string name="enable">オンにする</string>
+    <string name="blocked_scroll">スクロールをブロックしました</string>
+    <string name="leave">閉じる</string>
+    <string name="coffee_text">集中できるように無料で作っています。コーヒー一杯分の価値はあるよね？</string>
+    <string name="coffee">コーヒーをおごる</string>
+    <string name="privacy">プライバシー</string>
+    <string name="consent_title">ユーザー補助サービスの使用</string>
+    <string name="consent_text">NoScroll は Android のユーザー補助サービスを使い、Instagram、TikTok、YouTube でショート動画プレーヤーが開いたことを検出して覆い隠します。\n\nこの 3 つのアプリでのみ、画面要素の種類・位置・識別子とスクロールを読み取ります。メッセージの本文や入力内容は使用しません。\n\nすべて端末内で処理され、これらの情報は保存・送信・共有されません。アプリにインターネット権限はありません。\n\nAndroid の設定からいつでもオフにできます。</string>
+    <string name="consent_yes">同意する</string>
+    <string name="consent_no">今はしない</string>
+    <string name="service_description">Instagram、TikTok、YouTube のショート動画プレーヤーを検出し、設定に応じて覆い隠します。情報が端末の外に出ることはありません。</string>
+</resources>
