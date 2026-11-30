@@ -22,7 +22,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Test sur émulateur
         uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, arch: x86_64, target: google_apis, script: ./.github/scripts/e2e.sh }
+        with: { api-level: 34, arch: x86_64, target: google_apis, profile: pixel_6, script: ./.github/scripts/e2e.sh }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: captures-ecran, path: screenshots/ }

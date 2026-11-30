@@ -32,7 +32,7 @@ class FixtureActivity : Activity() {
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(content, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(label("tabs").apply { id = R.id.tab_bar }, LayoutParams(LayoutParams.MATCH_PARENT, 200))
+            addView(label("tabs").apply { id = R.id.tab_bar }, LayoutParams(LayoutParams.MATCH_PARENT, (56 * resources.displayMetrics.density).toInt()))
         })
     }
 

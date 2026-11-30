@@ -11,6 +11,7 @@ fail() {
   focus=$(adb shell dumpsys window | grep -E 'mCurrentFocus' | head -1 || true)
   crash=$(adb logcat -d -b crash | tail -25 | tr '\n' '~' || true)
   echo "::error title=e2e ligne $line::$(tail -1 "$out/resultats.txt" 2>/dev/null || true)"
+  echo "::error title=ecran::$(adb shell wm size | tr "\n" " ") $(adb shell wm density | tr "\n" " ") prefs=$(adb shell "run-as $APP cat shared_prefs/settings.xml" | tr "\n" " ")"
   echo "::error title=service::$svc"
   echo "::error title=fenetres::$focus $win"
   echo "::error title=crash::${crash:-aucun}"
