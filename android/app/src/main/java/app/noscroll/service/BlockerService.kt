@@ -5,9 +5,11 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import app.noscroll.BuildConfig
 import app.noscroll.Settings
 import app.noscroll.core.Box
 import app.noscroll.core.Detector
@@ -67,11 +69,15 @@ class BlockerService : AccessibilityService() {
         if (root == null || app == null || !settings.consent) return hide()
         val mode = settings.mode(app)
         if (mode == Mode.OFF) return hide()
-        apply(sessions.getValue(app).onScreen(mode, Detector.detect(app, snapshot(root)), lastScan))
+        val screen = Detector.detect(app, snapshot(root))
+        trace { "scan $screen" }
+        apply(sessions.getValue(app).onScreen(mode, screen, lastScan))
     }
 
     private fun onScroll(app: TargetApp, event: AccessibilityEvent) {
-        val source = event.source ?: return
+        val source = event.source
+        trace { "scroll src=${source?.viewIdResourceName} cls=${event.className} from=${event.fromIndex} to=${event.toIndex} y=${event.scrollY}" }
+        if (source == null) return
         val root = foregroundRoot() ?: return
         val screen = Rect().also(root::getBoundsInScreen).toBox()
         // Ne compte que le lecteur : ni les commentaires ni les carrousels.
@@ -129,6 +135,11 @@ class BlockerService : AccessibilityService() {
             )
         }
         return copy(root, 0)
+    }
+
+    /** Structure seulement, jamais de texte, et uniquement dans la version de test. */
+    private inline fun trace(message: () -> String) {
+        if (BuildConfig.DEBUG) Log.d("NoScroll", message())
     }
 
     private fun Rect.toBox() = Box(left, top, right, bottom)
