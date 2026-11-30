@@ -1,8 +1,21 @@
 #!/usr/bin/env bash
 # Vérifie le voile sur un émulateur, avec l'appli factice.
-set -euo pipefail
+set -Eeuo pipefail
 APP=app.noscroll.android
 out=screenshots; mkdir -p "$out"
+fail() {
+  local line=$1
+  local svc win focus crash
+  svc=$(adb shell dumpsys accessibility | grep -iE 'Bound services|Enabled services|Crashed services' | tr '\n' ' ' || true)
+  win=$(adb shell dumpsys window windows | grep -E 'Window #' | head -12 | tr '\n' ' ' || true)
+  focus=$(adb shell dumpsys window | grep -E 'mCurrentFocus' | head -1 || true)
+  crash=$(adb logcat -d -b crash | tail -25 | tr '\n' '~' || true)
+  echo "::error title=e2e ligne $line::$(tail -1 "$out/resultats.txt" 2>/dev/null || true)"
+  echo "::error title=service::$svc"
+  echo "::error title=fenetres::$focus $win"
+  echo "::error title=crash::${crash:-aucun}"
+}
+trap 'fail $LINENO' ERR
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/fixture/build/outputs/apk/debug/fixture-debug.apk
 printf '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent" value="true" /><boolean name="block_INSTAGRAM" value="true" /></map>' > settings.xml
@@ -23,7 +36,7 @@ expect() { # expect <oui|non> <nom>
     sleep 1
   done
   adb exec-out screencap -p > "$out/$2.png" || true
-  echo "$2 : voile attendu=$1 obtenu=$seen"
+  echo "$2 : voile attendu=$1 obtenu=$seen" | tee -a "$out/resultats.txt"
   [ "$seen" = "$1" ]
 }
 
