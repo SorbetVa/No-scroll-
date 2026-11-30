@@ -50,8 +50,15 @@ open_screen home;   expect non 2-home
 open_screen reels;  expect oui 3-reels-bloques
 sleep 3;            expect oui 4-voile-stable
 adb shell input keyevent HOME; sleep 2; expect non 5-voile-retire
-open_screen thread; expect non 6-conversation
-open_screen reels;  expect non 7-video-recue
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
-adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*2/10)) 300
-expect oui 8-suivante-bloquee
+bad=0
+for n in 1 2 3 4 5 6; do
+  adb logcat -c || true
+  open_screen thread; expect non "6-conversation-$n" || bad=1
+  open_screen reels;  expect non "7-video-recue-$n" || bad=1
+  adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*2/10)) 300
+  expect oui "8-suivante-bloquee-$n" || bad=1
+  echo "::notice title=essai $n $(tail -1 "$out/resultats.txt")::$(adb logcat -d -s NoScroll:D | grep -v beginning | cut -c34- | tail -30 | tr '\n' '~')"
+  adb shell input keyevent HOME; sleep 2
+done
+[ "$bad" = 0 ]
