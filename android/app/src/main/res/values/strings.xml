@@ -10,7 +10,6 @@
     <string name="free">Not blocked</string>
     <string name="messages">Also block videos received in messages</string>
     <string name="need_title">One last step</string>
-    <string name="need_text">Turn on NoScroll in Accessibility settings so it can block.</string>
     <string name="enable">Turn on</string>
     <string name="blocked_scroll">Scrolling blocked</string>
     <string name="leave">Leave</string>
@@ -42,4 +41,8 @@
     <string name="sure_yes">Yes, I have no willpower</string>
     <string name="locked_toast">Nice try! You made a promise, remember?</string>
     <string name="leave_app">Quit %1$s</string>
+    <string name="need_text">Tap “Turn on”, pick NoScroll in the list, then switch it on. You\'ll come back here by yourself.</string>
+    <string name="grey_button">Is it greyed out?</string>
+    <string name="grey_text">Android protects apps installed outside the Play Store. Just once:\n\n1. Tap NoScroll in the accessibility list, then close the warning.\n2. Come back here and tap “Open settings”.\n3. Tap ⋮ at the top right, then “Allow restricted settings”.\n4. Go back and turn NoScroll on.</string>
+    <string name="open_settings">Open settings</string>
 </resources>

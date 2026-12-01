@@ -5,7 +5,6 @@
     <string name="free">Nicht blockiert</string>
     <string name="messages">Auch per Nachricht erhaltene Videos blockieren</string>
     <string name="need_title">Letzter Schritt</string>
-    <string name="need_text">Aktiviere NoScroll in den Bedienungshilfen, damit es blockieren kann.</string>
     <string name="enable">Aktivieren</string>
     <string name="blocked_scroll">Scrollen blockiert</string>
     <string name="leave">Verlassen</string>
@@ -37,4 +36,8 @@
     <string name="sure_yes">Ja, ich habe null Willenskraft</string>
     <string name="locked_toast">Netter Versuch! Du hast es versprochen, weißt du noch?</string>
     <string name="leave_app">%1$s verlassen</string>
+    <string name="need_text">Tippe auf „Aktivieren“, wähle NoScroll in der Liste und schalte es ein. Du kommst automatisch hierher zurück.</string>
+    <string name="grey_button">Ist es ausgegraut?</string>
+    <string name="grey_text">Android schützt Apps, die nicht aus dem Play Store stammen. Nur einmal:\n\n1. Tippe in der Bedienungshilfen-Liste auf NoScroll und schließe den Hinweis.\n2. Komm hierher zurück und tippe auf „Einstellungen öffnen“.\n3. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n4. Geh zurück und aktiviere NoScroll.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
 </resources>

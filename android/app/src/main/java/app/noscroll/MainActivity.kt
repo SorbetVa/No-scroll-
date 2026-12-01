@@ -11,10 +11,12 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
+import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.provider.Settings.Secure
 import android.text.format.DateUtils
 import android.view.HapticFeedbackConstants
@@ -35,6 +37,7 @@ class MainActivity : Activity() {
     private lateinit var lock: Lock
     private val handler = Handler(Looper.getMainLooper())
     private val tick = Runnable { refreshLock() }
+    private var triedToEnable = false
     private val smooth = PathInterpolator(0.2f, 0f, 0f, 1f)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +57,7 @@ class MainActivity : Activity() {
         val list = findViewById<LinearLayout>(R.id.apps)
         TargetApp.entries.forEach { addRow(list, it) }
         findViewById<View>(R.id.enable).setOnClickListener { requestService() }
+        onClick(R.id.grey, ::showGreyHelp)
         onClick(R.id.lock_1h) { askLock(R.string.d_1h, 1) }
         onClick(R.id.lock_24h) { askLock(R.string.d_24h, 24) }
         onClick(R.id.lock_7d) { askLock(R.string.d_7d, 7 * 24) }
@@ -228,6 +232,7 @@ class MainActivity : Activity() {
     private fun refreshNeed() {
         val wanted = TargetApp.entries.any(settings::blocked)
         findViewById<View>(R.id.need).visibility = if (wanted && !active()) View.VISIBLE else View.GONE
+        show(R.id.grey, triedToEnable && Build.VERSION.SDK_INT >= 33)
     }
 
     private fun requestService() = if (settings.consent) openAccessibility() else askConsent()
@@ -246,7 +251,30 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun openAccessibility() = startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS))
+    private fun openAccessibility() {
+        triedToEnable = true
+        BlockerService.returnToApp = true
+        // Place NoScroll en évidence dans la liste, sur les téléphones qui le permettent.
+        val mine = ComponentName(this, BlockerService::class.java).flattenToString()
+        val key = ":settings:fragment_args_key"
+        startActivity(
+            Intent(ACTION_ACCESSIBILITY_SETTINGS)
+                .putExtra(key, mine)
+                .putExtra(":settings:show_fragment_args", Bundle().apply { putString(key, mine) }),
+        )
+    }
+
+    /** Android 13+ grise l'accessibilité des applis installées hors du Play Store. */
+    private fun showGreyHelp() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.grey_button)
+            .setMessage(R.string.grey_text)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.open_settings) { _, _ ->
+                startActivity(Intent(ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            }
+            .show()
+    }
 
     private fun active(): Boolean {
         val mine = ComponentName(this, BlockerService::class.java)

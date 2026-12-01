@@ -5,7 +5,6 @@
     <string name="free">غير محظور</string>
     <string name="messages">حظر مقاطع الفيديو المستلمة في الرسائل أيضًا</string>
     <string name="need_title">الخطوة الأخيرة</string>
-    <string name="need_text">فعّل NoScroll في إعدادات إمكانية الوصول ليتمكن من الحظر.</string>
     <string name="enable">تفعيل</string>
     <string name="blocked_scroll">التمرير محظور</string>
     <string name="leave">خروج</string>
@@ -37,4 +36,8 @@
     <string name="sure_yes">نعم، إرادتي صفر</string>
     <string name="locked_toast">محاولة جيدة! لقد وعدت، هل تتذكر؟</string>
     <string name="leave_app">الخروج من %1$s</string>
+    <string name="need_text">اضغط «تفعيل»، واختر NoScroll من القائمة ثم فعّله. ستعود إلى هنا تلقائيًا.</string>
+    <string name="grey_button">هل هو باهت؟</string>
+    <string name="grey_text">يحمي Android التطبيقات المثبّتة من خارج متجر Play. مرة واحدة فقط:\n\n1. اضغط NoScroll في قائمة إمكانية الوصول ثم أغلق التنبيه.\n2. عد إلى هنا واضغط «فتح الإعدادات».\n3. اضغط ⋮ في الأعلى، ثم «السماح بالإعدادات المقيّدة».\n4. ارجع وفعّل NoScroll.</string>
+    <string name="open_settings">فتح الإعدادات</string>
 </resources>

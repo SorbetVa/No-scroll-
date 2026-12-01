@@ -5,7 +5,6 @@
     <string name="free">ブロックなし</string>
     <string name="messages">メッセージで届いた動画もブロック</string>
     <string name="need_title">最後のステップ</string>
-    <string name="need_text">ブロックするには、ユーザー補助の設定で NoScroll をオンにしてください。</string>
     <string name="enable">オンにする</string>
     <string name="blocked_scroll">スクロールをブロックしました</string>
     <string name="leave">閉じる</string>
@@ -37,4 +36,8 @@
     <string name="sure_yes">はい、意志が弱いです</string>
     <string name="locked_toast">残念！約束したよね？</string>
     <string name="leave_app">%1$s を閉じる</string>
+    <string name="need_text">「オンにする」をタップし、リストから NoScroll を選んでオンにします。自動でここに戻ります。</string>
+    <string name="grey_button">グレー表示ですか？</string>
+    <string name="grey_text">Android は Play ストア以外のアプリを保護しています。最初の一度だけ：\n\n1. ユーザー補助のリストで NoScroll をタップし、警告を閉じます。\n2. ここに戻り「設定を開く」をタップします。\n3. 右上の ⋮ から「制限付き設定を許可」をタップします。\n4. 戻って NoScroll をオンにします。</string>
+    <string name="open_settings">設定を開く</string>
 </resources>

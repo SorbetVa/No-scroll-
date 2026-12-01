@@ -5,7 +5,6 @@
     <string name="free">Não bloqueado</string>
     <string name="messages">Bloquear também vídeos recebidos por mensagem</string>
     <string name="need_title">Último passo</string>
-    <string name="need_text">Ative o NoScroll nas definições de acessibilidade para que ele possa bloquear.</string>
     <string name="enable">Ativar</string>
     <string name="blocked_scroll">Scroll bloqueado</string>
     <string name="leave">Sair</string>
@@ -37,4 +36,8 @@
     <string name="sure_yes">Sim, tenho zero força de vontade</string>
     <string name="locked_toast">Boa tentativa! Você fez uma promessa, lembra?</string>
     <string name="leave_app">Sair do %1$s</string>
+    <string name="need_text">Toque em “Ativar”, escolha NoScroll na lista e ative. Você voltará para cá sozinho.</string>
+    <string name="grey_button">Está cinza?</string>
+    <string name="grey_text">O Android protege apps instalados fora da Play Store. Só uma vez:\n\n1. Toque em NoScroll na lista de acessibilidade e feche o aviso.\n2. Volte aqui e toque em “Abrir configurações”.\n3. Toque em ⋮ no canto superior direito e em “Permitir configurações restritas”.\n4. Volte e ative o NoScroll.</string>
+    <string name="open_settings">Abrir configurações</string>
 </resources>

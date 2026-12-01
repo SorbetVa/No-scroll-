@@ -26,6 +26,8 @@
             <Button android:id="@+id/enable" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="52dp"
                 android:layout_marginTop="16dp" android:background="@drawable/pill_black" android:text="@string/enable"
                 android:textAllCaps="false" android:textColor="@color/white" android:textSize="16sp" />
+            <Button android:id="@+id/grey" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="48dp"
+                android:text="@string/grey_button" android:textAllCaps="false" android:textColor="@color/black" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/apps" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:animateLayoutChanges="true" android:orientation="vertical" />

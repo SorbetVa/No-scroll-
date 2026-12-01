@@ -2,6 +2,7 @@ package app.noscroll.service
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.Intent
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
@@ -13,6 +14,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import app.noscroll.BuildConfig
+import app.noscroll.MainActivity
 import app.noscroll.R
 import app.noscroll.Settings
 import app.noscroll.core.Action
@@ -48,6 +50,12 @@ class BlockerService : AccessibilityService() {
     override fun onServiceConnected() {
         settings = Settings(this)
         overlay = BlockOverlay(this, onLeave = ::leave, onTap = ::forward)
+        if (returnToApp) {
+            returnToApp = false
+            startActivity(
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -222,23 +230,26 @@ class BlockerService : AccessibilityService() {
         if (BuildConfig.DEBUG) Log.d("NoScroll", message())
     }
 
-    private companion object {
-        const val FAST_SCAN_MS = 50L
-        const val EVENT_SCAN_MS = 100L
-        const val SLOW_SCAN_MS = 200L
-        const val BURST_MS = 1200L
-        const val RECHECK_MS = 250L
-        const val TAP_MS = 60L
-        const val LONG_PRESS_MS = 700L
-        const val FRAMES_MS = 100L
-        const val DEEP_MS = 4000L
-        const val MAX_MISSES = 10
-        const val MAX_NODES = 1500
-        const val MAX_DEPTH = 50
+    companion object {
+        /** Posé quand l'utilisateur part activer le service depuis NoScroll. */
+        var returnToApp = false
 
-        fun AccessibilityNodeInfo.box() = Rect().also(::getBoundsInScreen).run { Box(left, top, right, bottom) }
+        private const val FAST_SCAN_MS = 50L
+        private const val EVENT_SCAN_MS = 100L
+        private const val SLOW_SCAN_MS = 200L
+        private const val BURST_MS = 1200L
+        private const val RECHECK_MS = 250L
+        private const val TAP_MS = 60L
+        private const val LONG_PRESS_MS = 700L
+        private const val FRAMES_MS = 100L
+        private const val DEEP_MS = 4000L
+        private const val MAX_MISSES = 10
+        private const val MAX_NODES = 1500
+        private const val MAX_DEPTH = 50
 
-        fun AccessibilityNodeInfo.copy(children: List<UiNode>): UiNode {
+        private fun AccessibilityNodeInfo.box() = Rect().also(::getBoundsInScreen).run { Box(left, top, right, bottom) }
+
+        private fun AccessibilityNodeInfo.copy(children: List<UiNode>): UiNode {
             val box = box()
             @Suppress("DEPRECATION") // Seule mesure non rognée aux bords de l'écran.
             val full = Rect().also(::getBoundsInParent).height()
