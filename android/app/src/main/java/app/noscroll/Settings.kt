@@ -25,9 +25,9 @@ class Settings(context: Context) {
 
     /**
      * Accord donné après l'écran d'information sur l'accessibilité. Sans lui, le service ne fait rien.
-     * Le numéro change quand l'information change : ici, ajout de Facebook.
+     * Le numéro change quand l'information change : ici, transmission des touchers.
      */
     var consent: Boolean
-        get() = prefs.getBoolean("consent_2", false)
-        set(value) = prefs.edit().putBoolean("consent_2", value).apply()
+        get() = prefs.getBoolean("consent_3", false)
+        set(value) = prefs.edit().putBoolean("consent_3", value).apply()
 }

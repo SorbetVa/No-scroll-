@@ -18,7 +18,7 @@
     <string name="coffee">Buy me a coffee</string>
     <string name="privacy">Privacy</string>
     <string name="consent_title">Use of the accessibility service</string>
-    <string name="consent_text">NoScroll uses Android\'s accessibility service to see when a short-video player is open in Instagram, TikTok, YouTube or Facebook, and to cover it.\n\nIt reads the type, position and identifier of on-screen elements, and scrolling, in these four apps only. It does not use the text of your messages or what you type.\n\nEverything stays on your phone: this information is not stored, sent or shared. The app has no internet permission.\n\nYou can turn it off at any time in Android settings.</string>
+    <string name="consent_text">NoScroll uses Android\'s accessibility service to see when a short-video player is open in Instagram, TikTok, YouTube or Facebook, and to cover it.\n\nIt reads the type, position and identifier of on-screen elements, and scrolling, in these four apps only. It does not use the text of your messages or what you type. In “first video” mode, it replays your taps on the video at the same spot and blocks swipes.\n\nEverything stays on your phone: this information is not stored, sent or shared. The app has no internet permission.\n\nYou can turn it off at any time in Android settings.</string>
     <string name="consent_yes">I agree</string>
     <string name="consent_no">Not now</string>
     <string name="service_description">Detects short-video players in Instagram, TikTok, YouTube and Facebook and covers them according to your choices. Nothing leaves your phone.</string>

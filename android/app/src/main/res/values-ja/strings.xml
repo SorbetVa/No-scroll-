@@ -13,7 +13,7 @@
     <string name="coffee">コーヒーをおごる</string>
     <string name="privacy">プライバシー</string>
     <string name="consent_title">ユーザー補助サービスの使用</string>
-    <string name="consent_text">NoScroll は Android のユーザー補助サービスを使い、Instagram、TikTok、YouTube、Facebook でショート動画プレーヤーが開いたことを検出して覆い隠します。\n\nこの 4 つのアプリでのみ、画面要素の種類・位置・識別子とスクロールを読み取ります。メッセージの本文や入力内容は使用しません。\n\nすべて端末内で処理され、これらの情報は保存・送信・共有されません。アプリにインターネット権限はありません。\n\nAndroid の設定からいつでもオフにできます。</string>
+    <string name="consent_text">NoScroll は Android のユーザー補助サービスを使い、Instagram、TikTok、YouTube、Facebook でショート動画プレーヤーが開いたことを検出して覆い隠します。\n\nこの 4 つのアプリでのみ、画面要素の種類・位置・識別子とスクロールを読み取ります。メッセージの本文や入力内容は使用しません。「最初の動画だけ」モードでは、動画へのタップを同じ位置で再現し、スワイプをブロックします。\n\nすべて端末内で処理され、これらの情報は保存・送信・共有されません。アプリにインターネット権限はありません。\n\nAndroid の設定からいつでもオフにできます。</string>
     <string name="consent_yes">同意する</string>
     <string name="consent_no">今はしない</string>
     <string name="service_description">Instagram、TikTok、YouTube、Facebook のショート動画プレーヤーを検出し、設定に応じて覆い隠します。情報が端末の外に出ることはありません。</string>

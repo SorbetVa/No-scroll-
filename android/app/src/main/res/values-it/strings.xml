@@ -13,7 +13,7 @@
     <string name="coffee">Offrimi un caffè</string>
     <string name="privacy">Privacy</string>
     <string name="consent_title">Uso del servizio di accessibilità</string>
-    <string name="consent_text">NoScroll usa il servizio di accessibilità di Android per rilevare quando si apre un lettore di video brevi in Instagram, TikTok, YouTube o Facebook e coprirlo.\n\nLegge tipo, posizione e identificatore degli elementi sullo schermo, e lo scorrimento, solo in queste quattro app. Non usa il testo dei tuoi messaggi né ciò che digiti.\n\nTutto resta sul tuo telefono: queste informazioni non vengono salvate, inviate o condivise. L\'app non ha accesso a Internet.\n\nPuoi disattivarlo in qualsiasi momento nelle impostazioni di Android.</string>
+    <string name="consent_text">NoScroll usa il servizio di accessibilità di Android per rilevare quando si apre un lettore di video brevi in Instagram, TikTok, YouTube o Facebook e coprirlo.\n\nLegge tipo, posizione e identificatore degli elementi sullo schermo, e lo scorrimento, solo in queste quattro app. Non usa il testo dei tuoi messaggi né ciò che digiti. Nella modalità «primo video» ripete i tuoi tocchi nello stesso punto del video e blocca gli scorrimenti.\n\nTutto resta sul tuo telefono: queste informazioni non vengono salvate, inviate o condivise. L\'app non ha accesso a Internet.\n\nPuoi disattivarlo in qualsiasi momento nelle impostazioni di Android.</string>
     <string name="consent_yes">Accetto</string>
     <string name="consent_no">Non ora</string>
     <string name="service_description">Rileva i lettori di video brevi in Instagram, TikTok, YouTube e Facebook e li copre secondo le tue scelte. Nulla lascia il tuo telefono.</string>

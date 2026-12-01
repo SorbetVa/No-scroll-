@@ -44,11 +44,14 @@ class BlockOverlay(
                 override fun onDown(e: MotionEvent) = true
 
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
+                    if (passing) return true
                     onTap(e.rawX.toInt(), e.rawY.toInt(), false)
                     return true
                 }
 
-                override fun onLongPress(e: MotionEvent) = onTap(e.rawX.toInt(), e.rawY.toInt(), true)
+                override fun onLongPress(e: MotionEvent) {
+                    if (!passing) onTap(e.rawX.toInt(), e.rawY.toInt(), true)
+                }
 
                 override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
                     performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -59,6 +62,7 @@ class BlockOverlay(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnTouchListener { _, e -> gestures.onTouchEvent(e); true }
     }
+    private var passing = false
     private var view: View? = null
     private var shown: Box? = null
 
@@ -73,6 +77,16 @@ class BlockOverlay(
 
     fun shield(box: Box) {
         place(shield, box, "NoScrollShield", PixelFormat.TRANSLUCENT)
+    }
+
+    /** Rend le bouclier perméable, le temps de rejouer un toucher. */
+    fun letThrough(through: Boolean) {
+        passing = through
+        if (view !== shield) return
+        val params = shield.layoutParams as LayoutParams
+        params.flags = if (through) params.flags or LayoutParams.FLAG_NOT_TOUCHABLE
+        else params.flags and LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        wm.updateViewLayout(shield, params)
     }
 
     /** Vrai si la vue vient d'apparaître. */

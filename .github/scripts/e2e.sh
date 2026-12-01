@@ -24,7 +24,7 @@ adb install -r android/fixture/build/outputs/apk/debug/fixture-debug.apk
 sleep 20
 adb shell settings put global hide_error_dialogs 1
 configure() { # configure <réglages en plus>
-  echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent_2" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
+  echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent_3" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
   adb push settings.xml /data/local/tmp/settings.xml
   adb shell chmod 644 /data/local/tmp/settings.xml
   adb shell "run-as $APP mkdir -p shared_prefs"

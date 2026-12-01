@@ -1,6 +1,8 @@
 package app.noscroll.service
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
@@ -31,6 +33,7 @@ class BlockerService : AccessibilityService() {
     private var scanPending = false
     private var interval = SLOW_SCAN_MS
     private var quit = false
+    private var deepUntil = 0L
     private var misses = 0
     private var burstUntil = 0L
 
@@ -100,7 +103,8 @@ class BlockerService : AccessibilityService() {
             sessions.getValue(app).onScreen(rules, Screen.Other, lastScan)
             return hide()
         }
-        val screen = Detector.detect(app, LiveScreen(root))
+        val screen = Detector.detect(app, LiveScreen(root, deep = lastScan < deepUntil))
+        if (screen is Screen.Viewer && screen.sheet) deepUntil = lastScan + DEEP_MS
         apply(app, sessions.getValue(app).onScreen(rules, screen, lastScan))
         val now = SystemClock.uptimeMillis()
         trace { "scan $screen ${now - lastScan}ms" }
@@ -165,28 +169,32 @@ class BlockerService : AccessibilityService() {
 
     private fun keyboardOpen() = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
 
-    /** Transmet à l'application un toucher fait sur le bouclier : like, pause, commentaires... */
+    /** Rejoue dans l'application, au même endroit, un toucher que l'utilisateur vient de faire sur le bouclier. */
     private fun forward(x: Int, y: Int, long: Boolean) {
-        val root = foregroundRoot() ?: return
-        if (TargetApp.of(root.packageName) == null) return
-        val done = press(root, x, y, long, 0)
-        trace { "toucher transmis=$done" }
+        overlay.letThrough(true)
+        // Le temps que le bouclier devienne perméable.
+        handler.postDelayed({
+            val path = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
+            val stroke = GestureDescription.StrokeDescription(path, 0, if (long) LONG_PRESS_MS else TAP_MS)
+            val done = object : GestureResultCallback() {
+                override fun onCompleted(description: GestureDescription?) = finish("fait")
+                override fun onCancelled(description: GestureDescription?) = finish("annulé")
+            }
+            if (!dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), done, handler)) finish("refusé")
+        }, FRAMES_MS)
+    }
+
+    private fun finish(result: String) {
+        trace { "toucher $result" }
+        overlay.letThrough(false)
+        val now = SystemClock.uptimeMillis()
+        burstUntil = now + BURST_MS
+        // Seul un toucher transmis peut ouvrir un panneau.
+        deepUntil = now + DEEP_MS
         requestScan()
     }
 
-    /** Essaie l'élément le plus profond sous le doigt, puis remonte. */
-    private fun press(n: AccessibilityNodeInfo, x: Int, y: Int, long: Boolean, depth: Int): Boolean {
-        if (depth > MAX_DEPTH || !n.isVisibleToUser) return false
-        val box = Rect().also(n::getBoundsInScreen)
-        if (!box.contains(x, y)) return false
-        for (i in n.childCount - 1 downTo 0) {
-            if (n.getChild(i)?.let { press(it, x, y, long, depth + 1) } == true) return true
-        }
-        return if (long) n.isLongClickable && n.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)
-        else n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-    }
-
-    private class LiveScreen(private val root: AccessibilityNodeInfo) : ScreenView {
+    private class LiveScreen(private val root: AccessibilityNodeInfo, override val deep: Boolean) : ScreenView {
         override val box = root.box()
 
         override fun byId(id: String): List<UiNode> =
@@ -220,6 +228,10 @@ class BlockerService : AccessibilityService() {
         const val SLOW_SCAN_MS = 200L
         const val BURST_MS = 1200L
         const val RECHECK_MS = 250L
+        const val TAP_MS = 60L
+        const val LONG_PRESS_MS = 700L
+        const val FRAMES_MS = 100L
+        const val DEEP_MS = 4000L
         const val MAX_MISSES = 10
         const val MAX_NODES = 1500
         const val MAX_DEPTH = 50

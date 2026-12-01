@@ -55,6 +55,9 @@ interface ScreenView {
     val box: Box
     fun byId(id: String): List<UiNode>
     val tree: UiNode
+
+    /** Chercher un panneau (commentaires) ouvert par-dessus le lecteur, quitte à utiliser [tree]. */
+    val deep: Boolean get() = false
 }
 
 sealed interface Screen {

@@ -13,9 +13,10 @@ class CoreTest {
     private val strict = Rules(true)
     private val received = Rules(true, allowReceived = true)
     private val first = Rules(true, allowFirst = true)
-    private fun detect(app: TargetApp, root: UiNode) = Detector.detect(app, object : ScreenView {
+    private fun detect(app: TargetApp, root: UiNode, deep: Boolean = false) = Detector.detect(app, object : ScreenView {
         override val box = root.box
         override val tree = root
+        override val deep = deep
         override fun byId(id: String) = root.walk().filter { it.id == id }.toList()
     })
     private fun tree(vararg c: UiNode) = UiNode(box = full, children = c.toList())
@@ -197,5 +198,13 @@ class CoreTest {
     @Test fun `pager horizontal de tiktok ignore`() {
         assertTrue(!Detector.isViewerScroll(TargetApp.TIKTOK, "viewpager", "isg", full, full))
         assertTrue(Detector.isViewerScroll(TargetApp.TIKTOK, "viewpager", "view_pager_layout_wrapper", full, full))
+    }
+
+    @Test fun `commentaires tiktok`() {
+        val feed = UiNode("view_pager_layout_wrapper", box = full, children = listOf(UiNode(cls = "VerticalViewPager", box = full, scrollable = true)))
+        val sheet = UiNode(cls = "RecyclerView", box = Box(0, 880, 1080, 2170), scrollable = true)
+        val feedBox = Box(0, 0, 1080, 2268)
+        assertEquals(Screen.Viewer(feedBox, sheet = true, home = true), detect(TargetApp.TIKTOK, tree(feed, sheet), deep = true))
+        assertEquals(Screen.Viewer(feedBox, sheet = false, home = true), detect(TargetApp.TIKTOK, tree(feed), deep = true))
     }
 }

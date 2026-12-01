@@ -41,7 +41,8 @@ object Detector {
         for (id in viewer) {
             // La taille écarte les aperçus intégrés au fil ou aux conversations.
             val node = view.byId(id).firstOrNull { it.visible && isLarge(it.box, view.box) } ?: continue
-            val sheet = sheets.any { s -> view.byId(s).any { it.visible && it.box.height > view.box.height * 0.2 } }
+            val sheet = sheets.any { s -> view.byId(s).any { it.visible && it.box.height > view.box.height * 0.2 } } ||
+                (view.deep && sheetOver(view.tree, viewer))
             return Screen.Viewer(aboveNavBar(node.box, view), sheet)
         }
         val inThread = thread.any { id -> view.byId(id).any { it.visible } }
@@ -54,9 +55,20 @@ object Detector {
             val node = view.byId(id).firstOrNull { it.visible && isLarge(it.box, view.box) } ?: continue
             // Les onglets sont dessinés par-dessus le bas du fil, sous un nom illisible.
             val tabs = view.box.bottom - (view.box.height * TIKTOK_TABS).toInt()
-            return Screen.Viewer(node.box.copy(bottom = minOf(node.box.bottom, tabs)), home = true)
+            return Screen.Viewer(node.box.copy(bottom = minOf(node.box.bottom, tabs)), view.deep && sheetOver(view.tree, tiktokViewer), home = true)
         }
         return byStructure(view.tree, conversations = true)
+    }
+
+    /** Une zone défilante commençant plus bas que le haut de l'écran, hors du lecteur. */
+    private fun sheetOver(root: UiNode, viewerIds: List<String>): Boolean {
+        fun search(n: UiNode): Boolean {
+            if (!n.visible || n.id in viewerIds) return false
+            val low = n.box.top - root.box.top >= root.box.height * 0.15
+            if (n.scrollable && low && n.box.height >= root.box.height * 0.25) return true
+            return n.children.any(::search)
+        }
+        return search(root)
     }
 
     /**
