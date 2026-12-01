@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +22,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -56,8 +58,8 @@ class MainActivity : Activity() {
         onClick(R.id.lock_24h) { askLock(R.string.d_24h, 24) }
         onClick(R.id.lock_7d) { askLock(R.string.d_7d, 7 * 24) }
         findViewById<HoldButton>(R.id.unlock).onHeld = ::confirmUnlock
-        link(R.id.coffee, BuildConfig.COFFEE_URL)
-        link(R.id.privacy, BuildConfig.PRIVACY_URL)
+        onClick(R.id.chibi, ::showCoffee)
+        link(findViewById(R.id.privacy), BuildConfig.PRIVACY_URL)
         if (savedInstanceState == null && ValueAnimator.areAnimatorsEnabled()) intro()
     }
 
@@ -78,7 +80,7 @@ class MainActivity : Activity() {
     private fun intro() {
         val logo = findViewById<LogoView>(R.id.logo)
         val content = findViewById<ViewGroup>(R.id.content)
-        val others = (0 until content.childCount).map(content::getChildAt).filter { it !== logo }
+        val others = (0 until content.childCount).map(content::getChildAt).filter { it !is FrameLayout } + findViewById<View>(R.id.chibi)
         others.forEach { it.alpha = 0f }
         logo.alpha = 0f
         logo.post {
@@ -252,8 +254,16 @@ class MainActivity : Activity() {
             .split(':').any { ComponentName.unflattenFromString(it) == mine }
     }
 
-    private fun link(viewId: Int, url: String) {
-        val button = findViewById<View>(viewId)
+    private fun showCoffee() {
+        val view = LayoutInflater.from(this).inflate(R.layout.coffee, null)
+        link(view.findViewById(R.id.coffee), BuildConfig.COFFEE_URL)
+        val dialog = AlertDialog.Builder(this).setView(view).create()
+        // Les coins arrondis sont ceux de la carte.
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+    }
+
+    private fun link(button: View, url: String) {
         if (url.isEmpty()) {
             button.visibility = View.GONE
             return

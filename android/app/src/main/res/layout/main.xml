@@ -5,8 +5,13 @@
     <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:animateLayoutChanges="true" android:clipChildren="false" android:clipToPadding="false"
         android:gravity="center_horizontal" android:orientation="vertical" android:padding="24dp">
-        <app.noscroll.LogoView android:id="@+id/logo" android:layout_width="96dp" android:layout_height="96dp"
-            android:importantForAccessibility="no" />
+        <FrameLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="96dp" android:clipChildren="false">
+            <app.noscroll.LogoView android:id="@+id/logo" android:layout_width="96dp" android:layout_height="96dp"
+                android:layout_gravity="center" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/chibi" android:layout_width="84dp" android:layout_height="84dp" android:layout_gravity="top|left"
+                android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/coffee"
+                android:scaleType="fitCenter" android:src="@drawable/chibi" />
+        </FrameLayout>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:accessibilityHeading="true" android:fontFamily="sans-serif-medium" android:text="@string/app_name"
             android:textColor="@color/white" android:textSize="30sp" />
@@ -45,16 +50,6 @@
             </LinearLayout>
             <app.noscroll.HoldButton android:id="@+id/unlock" android:layout_width="match_parent" android:layout_height="52dp"
                 android:layout_marginTop="16dp" android:paddingHorizontal="16dp" android:textSize="15sp" android:visibility="gone" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
-            android:background="@drawable/card_white" android:gravity="center_horizontal" android:orientation="vertical" android:padding="20dp">
-            <ImageView android:id="@+id/chibi" android:layout_width="180dp" android:layout_height="180dp"
-                android:importantForAccessibility="no" android:scaleType="fitCenter" android:src="@drawable/chibi" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:gravity="center" android:text="@string/coffee_text" android:textColor="@color/black" android:textSize="16sp" />
-            <Button android:id="@+id/coffee" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="52dp"
-                android:layout_marginTop="16dp" android:background="@drawable/pill_black" android:text="@string/coffee"
-                android:textAllCaps="false" android:textColor="@color/white" android:textSize="16sp" />
         </LinearLayout>
         <Button android:id="@+id/privacy" style="?android:attr/borderlessButtonStyle" android:layout_width="wrap_content" android:layout_height="48dp"
             android:layout_marginTop="8dp" android:text="@string/privacy" android:textAllCaps="false" android:textColor="@color/grey" />
