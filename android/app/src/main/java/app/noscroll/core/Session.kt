@@ -55,7 +55,9 @@ class Session {
         if (viewer == null || since == null) return Action.Nothing
         val start = baseline
         // Le premier signal donne la page de départ : le bouclier empêche l'utilisateur de défiler avant.
-        if (first >= 0 && (start == null || now - since < SETTLE_MS)) {
+        if (now - since < SETTLE_MS) {
+            if (first >= 0) baseline = first
+        } else if (first >= 0 && start == null) {
             baseline = first
         } else if (first >= 0 && start != null) {
             if (first > start || (last in 0 until start)) scrolledAway = true
@@ -93,7 +95,7 @@ class Session {
     companion object {
         const val MAX_GAP_MS = 1500L
         /** Un glissement parti avant la pose du bouclier : la vidéo obtenue devient la première. */
-        const val SETTLE_MS = 1000L
+        const val SETTLE_MS = 2000L
         const val STRADDLE_MS = 250L
         const val MAX_TRAVEL_PX = 300
     }

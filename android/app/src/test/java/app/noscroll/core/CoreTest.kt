@@ -77,8 +77,8 @@ class CoreTest {
         val s = Session()
         s.onScreen(received, Screen.Conversation, 0)
         s.onScreen(received, viewer, 100)
-        assertEquals(shield, s.onViewerScroll(received, -1, -1, 100, 2000))
-        assertEquals(veil, s.onViewerScroll(received, -1, -1, 250, 2100))
+        assertEquals(shield, s.onViewerScroll(received, -1, -1, 100, 3000))
+        assertEquals(veil, s.onViewerScroll(received, -1, -1, 250, 3100))
     }
 
     @Test fun `video recue bloquee si demande`() {
@@ -166,5 +166,13 @@ class CoreTest {
         assertEquals(shield, s.onViewerScroll(first, 3, 3, 0, 700))
         assertEquals(shield, s.onViewerScroll(first, 3, 3, 0, 5000))
         assertEquals(veil, s.onViewerScroll(first, 4, 4, 0, 6000))
+    }
+
+    @Test fun `glissement sans index avant la pose du bouclier tolere`() {
+        val s = Session()
+        s.onScreen(first, viewer, 0)
+        assertEquals(shield, s.onViewerScroll(first, -1, -1, 900, 300))
+        assertEquals(shield, s.onScreen(first, viewer, 3000))
+        assertEquals(veil, s.onViewerScroll(first, -1, -1, 400, 4000))
     }
 }

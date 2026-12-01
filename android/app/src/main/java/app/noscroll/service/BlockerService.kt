@@ -100,8 +100,8 @@ class BlockerService : AccessibilityService() {
         val now = SystemClock.uptimeMillis()
         trace { "scan $screen ${now - lastScan}ms" }
         // Cadence rapide tant qu'un lecteur peut surgir ; lente quand il est déjà là ou que l'analyse est lourde.
-        interval = if (Detector.isFast(app) && screen !is Screen.Viewer) FAST_SCAN_MS else SLOW_SCAN_MS
-        if (screen !is Screen.Viewer && now < burstUntil) handler.postDelayed(burst, interval)
+        interval = if (Detector.isFast(app) && screen !is Screen.Viewer) EVENT_SCAN_MS else SLOW_SCAN_MS
+        if (screen !is Screen.Viewer && now < burstUntil) handler.postDelayed(burst, if (Detector.isFast(app)) FAST_SCAN_MS else SLOW_SCAN_MS)
     }
 
     private fun onScroll(app: TargetApp, event: AccessibilityEvent) {
@@ -113,7 +113,7 @@ class BlockerService : AccessibilityService() {
         trace { "scroll $id from=${event.fromIndex} to=${event.toIndex}" }
         val deltaY = if (Build.VERSION.SDK_INT >= 28) event.scrollDeltaY else 0
         val action = session.onViewerScroll(
-            settings.rules(app), event.fromIndex, event.toIndex, deltaY, SystemClock.uptimeMillis(),
+            settings.rules(app), event.fromIndex, event.toIndex, deltaY, event.eventTime,
         )
         if (action is Action.Veil) return apply(action)
         // Revérifie une fois le doigt relevé, au cas où la liste s'arrête entre deux vidéos.
@@ -206,6 +206,7 @@ class BlockerService : AccessibilityService() {
 
     private companion object {
         const val FAST_SCAN_MS = 50L
+        const val EVENT_SCAN_MS = 100L
         const val SLOW_SCAN_MS = 200L
         const val BURST_MS = 1200L
         const val RECHECK_MS = 250L
