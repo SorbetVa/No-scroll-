@@ -74,7 +74,8 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun scan() {
-        listOf(delayedScan, recheck, settledScan, burst).forEach(handler::removeCallbacks)
+        // Sauf settledScan : sinon un arrêt entre deux vidéos passerait inaperçu.
+        listOf(delayedScan, recheck, burst).forEach(handler::removeCallbacks)
         scanPending = false
         lastScan = SystemClock.uptimeMillis()
         val root = foregroundRoot()
