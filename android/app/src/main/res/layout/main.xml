@@ -43,11 +43,8 @@
                 android:layout_marginEnd="0dp" android:background="@drawable/pill_white" android:text="@string/d_7d" android:textAllCaps="false"
                 android:textColor="@color/black" android:textSize="14sp" />
             </LinearLayout>
-            <Button android:id="@+id/unlock" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="52dp"
-                android:layout_marginTop="16dp" android:background="@drawable/pill_white" android:text="@string/unlock" android:textAllCaps="false"
-                android:textColor="@color/black" android:textSize="16sp" android:visibility="gone" />
-            <Button android:id="@+id/cancel_recovery" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent" android:layout_height="48dp"
-                android:text="@string/cancel" android:textAllCaps="false" android:textColor="@color/grey" android:visibility="gone" />
+            <app.noscroll.HoldButton android:id="@+id/unlock" android:layout_width="match_parent" android:layout_height="52dp"
+                android:layout_marginTop="16dp" android:paddingHorizontal="16dp" android:textSize="15sp" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
             android:background="@drawable/card_white" android:gravity="center_horizontal" android:orientation="vertical" android:padding="20dp">

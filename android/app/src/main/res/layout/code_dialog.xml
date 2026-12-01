@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="16dp">
-    <EditText android:id="@+id/code" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
-        android:importantForAutofill="no" android:inputType="numberPassword" android:maxLength="12" />
-    <EditText android:id="@+id/code_again" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
-        android:hint="@string/code_again" android:importantForAutofill="no" android:inputType="numberPassword" android:maxLength="12" android:visibility="gone" />
-</LinearLayout>

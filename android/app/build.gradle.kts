@@ -35,6 +35,13 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if (store != null) signingConfig = signingConfigs.getByName("upload")
         }
+        // Pour les testeurs : s'installe à côté de la future version publique.
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }
 

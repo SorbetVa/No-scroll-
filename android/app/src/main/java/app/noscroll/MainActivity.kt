@@ -21,7 +21,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -53,11 +52,10 @@ class MainActivity : Activity() {
         val list = findViewById<LinearLayout>(R.id.apps)
         TargetApp.entries.forEach { addRow(list, it) }
         findViewById<View>(R.id.enable).setOnClickListener { requestService() }
-        onClick(R.id.lock_1h) { askNewCode(Lock.HOUR_MS) }
-        onClick(R.id.lock_24h) { askNewCode(24 * Lock.HOUR_MS) }
-        onClick(R.id.lock_7d) { askNewCode(7 * 24 * Lock.HOUR_MS) }
-        onClick(R.id.unlock) { confirmUnlock() }
-        onClick(R.id.cancel_recovery) { lock.cancelRecovery(); refreshLock() }
+        onClick(R.id.lock_1h) { askLock(R.string.d_1h, 1) }
+        onClick(R.id.lock_24h) { askLock(R.string.d_24h, 24) }
+        onClick(R.id.lock_7d) { askLock(R.string.d_7d, 7 * 24) }
+        findViewById<HoldButton>(R.id.unlock).onHeld = ::confirmUnlock
         link(R.id.coffee, BuildConfig.COFFEE_URL)
         link(R.id.privacy, BuildConfig.PRIVACY_URL)
         if (savedInstanceState == null && ValueAnimator.areAnimatorsEnabled()) intro()
@@ -180,18 +178,12 @@ class MainActivity : Activity() {
         handler.removeCallbacks(tick)
         val left = lock.remaining()
         val locked = left > 0
-        val recovering = locked && lock.recovering()
         findViewById<TextView>(R.id.lock_title).setText(if (locked) R.string.locked_title else R.string.lock_title)
         findViewById<TextView>(R.id.lock_time).text = clock(left)
-        findViewById<TextView>(R.id.lock_text).text = when {
-            recovering -> getString(R.string.forgot_wait, clock(lock.recoveryRemaining()))
-            locked -> getString(R.string.locked_text)
-            else -> getString(R.string.lock_text)
-        }
+        findViewById<TextView>(R.id.lock_text).setText(if (locked) R.string.locked_text else R.string.lock_text)
         show(R.id.lock_time, locked)
         show(R.id.durations, !locked)
         show(R.id.unlock, locked)
-        show(R.id.cancel_recovery, recovering)
         if (locked) handler.postDelayed(tick, 1000)
     }
 
@@ -204,64 +196,31 @@ class MainActivity : Activity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
-    private fun askNewCode(duration: Long) = codeDialog(R.string.code_new, R.string.code_lock, confirm = true) { code, again ->
-        when {
-            code.text.length < Lock.MIN_CODE -> { code.error = getString(R.string.code_short); false }
-            code.text.toString() != again.text.toString() -> { again.error = getString(R.string.code_diff); false }
-            else -> {
-                lock.start(duration, code.text.toString())
+    private fun askLock(label: Int, hours: Int) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.lock_ask, getString(label)))
+            .setMessage(R.string.lock_ask_text)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.lock_yes) { _, _ ->
+                lock.start(hours * Lock.HOUR_MS)
                 refreshLock()
                 if (!active()) requestService()
-                true
             }
-        }
+            .show()
     }
 
     private fun confirmUnlock() {
+        val left = lock.remaining()
+        if (left == 0L) return refreshLock()
         AlertDialog.Builder(this)
             .setTitle(R.string.sure_title)
-            .setMessage(R.string.sure_text)
+            .setMessage(getString(R.string.sure_text, clock(left)))
             .setPositiveButton(R.string.sure_stay, null)
-            .setNegativeButton(R.string.sure_yes) { _, _ -> askCode() }
-            .show()
-    }
-
-    private fun askCode() = codeDialog(R.string.code_enter, R.string.sure_yes, confirm = false, forgot = true) { code, _ ->
-        val done = !lock.locked || lock.unlock(code.text.toString())
-        if (done) refreshLock() else code.error = lock.retryIn().let { wait ->
-            if (wait > 0) getString(R.string.code_wait, clock(wait)) else getString(R.string.code_wrong)
-        }
-        done
-    }
-
-    private fun confirmRecovery() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.forgot_title)
-            .setMessage(R.string.forgot_text)
-            .setPositiveButton(R.string.forgot_start) { _, _ ->
-                if (lock.locked && !lock.recovering()) lock.startRecovery()
+            .setNegativeButton(R.string.sure_yes) { _, _ ->
+                lock.stop()
                 refreshLock()
             }
-            .setNegativeButton(R.string.cancel, null)
             .show()
-    }
-
-    private fun codeDialog(title: Int, action: Int, confirm: Boolean, forgot: Boolean = false, submit: (EditText, EditText) -> Boolean) {
-        val view = LayoutInflater.from(this).inflate(R.layout.code_dialog, null)
-        val code = view.findViewById<EditText>(R.id.code)
-        val again = view.findViewById<EditText>(R.id.code_again)
-        again.visibility = if (confirm) View.VISIBLE else View.GONE
-        val builder = AlertDialog.Builder(this).setTitle(title).setView(view)
-            .setPositiveButton(action, null)
-            .setNegativeButton(R.string.cancel, null)
-        if (forgot) builder.setNeutralButton(R.string.forgot) { _, _ -> confirmRecovery() }
-        val dialog = builder.create()
-        dialog.setOnShowListener {
-            // Posé ici pour que la fenêtre reste ouverte si le code est refusé.
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { if (submit(code, again)) dialog.dismiss() }
-            code.requestFocus()
-        }
-        dialog.show()
     }
 
     private fun refreshNeed() {
