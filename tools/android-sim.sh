@@ -10,7 +10,10 @@ base="${NOSCROLL_SIM:-$HOME/.local/share/noscroll-sim}"
 export JAVA_HOME="$base/jdk" ANDROID_HOME="$base/sdk" ANDROID_USER_HOME="$base/android" ANDROID_AVD_HOME="$base/avd"
 export GRADLE_USER_HOME="$base/gradle"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-image="system-images;android-34;google_apis_playstore;x86_64"
+version="${NOSCROLL_ANDROID:-36}" # 34 = ancien téléphone
+image="system-images;android-$version;google_apis_playstore;x86_64"
+avd=noscroll
+[ "$version" = 34 ] || avd="noscroll$version"
 serial=emulator-5580
 app=app.noscroll.android
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -55,19 +58,18 @@ if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
   rm -rf -- "$tmp"
 fi
 
-if [ ! -x "$ANDROID_HOME/emulator/emulator" ] || [ ! -d "$ANDROID_HOME/system-images/android-34/google_apis_playstore/x86_64" ]; then
-  say "3/5 Licences Google : lis-les et réponds y pour accepter"
-  sdkmanager --licenses
+if [ ! -x "$ANDROID_HOME/emulator/emulator" ] || [ ! -d "$ANDROID_HOME/system-images/android-$version/google_apis_playstore/x86_64" ]; then
+  [ -f "$ANDROID_HOME/licenses/android-sdk-license" ] || { say "3/5 Licences Google : lis-les et réponds y pour accepter"; sdkmanager --licenses; }
   say "Téléchargement du téléphone Android (plusieurs Go, une seule fois)"
   sdkmanager --install platform-tools emulator "platforms;android-36" "$image"
 fi
 
-if [ ! -f "$ANDROID_AVD_HOME/noscroll.ini" ]; then
-  echo no | avdmanager create avd -n noscroll -k "$image" -d pixel_6
+if [ ! -f "$ANDROID_AVD_HOME/$avd.ini" ]; then
+  echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_6
 fi
 # Écran allégé et mémoire limitée pour rester fluide. Remplace les valeurs au lieu de les répéter.
 set_avd() { sed -i "/^$1=/d" "$config"; echo "$1=$2" >> "$config"; }
-config="$ANDROID_AVD_HOME/noscroll.avd/config.ini"
+config="$ANDROID_AVD_HOME/$avd.avd/config.ini"
 set_avd hw.keyboard yes
 set_avd hw.ramSize 3072M
 set_avd hw.gpu.enabled yes
@@ -86,7 +88,7 @@ say "4/5 Compilation de NoScroll"
 
 say "5/5 Démarrage du téléphone"
 if ! adb devices | grep -q "^$serial"; then
-  nohup emulator -avd noscroll -port 5580 -gpu "${NOSCROLL_GPU:-host}" -no-snapshot-load -no-boot-anim > "$base/emulator.log" 2>&1 &
+  nohup emulator -avd "$avd" -port 5580 -gpu "${NOSCROLL_GPU:-host}" -no-snapshot-load -no-boot-anim > "$base/emulator.log" 2>&1 &
 fi
 adb -s $serial wait-for-device
 for _ in $(seq 1 120); do
