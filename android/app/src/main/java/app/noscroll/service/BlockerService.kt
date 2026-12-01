@@ -2,6 +2,7 @@ package app.noscroll.service
 
 import android.accessibilityservice.AccessibilityService
 import android.graphics.Rect
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -13,7 +14,8 @@ import app.noscroll.BuildConfig
 import app.noscroll.Settings
 import app.noscroll.core.Box
 import app.noscroll.core.Detector
-import app.noscroll.core.Mode
+import app.noscroll.core.Screen
+import app.noscroll.core.ScreenView
 import app.noscroll.core.Session
 import app.noscroll.core.TargetApp
 import app.noscroll.core.UiNode
@@ -25,11 +27,16 @@ class BlockerService : AccessibilityService() {
     private val sessions = TargetApp.entries.associateWith { Session() }
     private var lastScan = 0L
     private var scanPending = false
+    private var interval = SLOW_SCAN_MS
+    private var burstUntil = 0L
 
     /** Tant que le voile est affiché : le service ne reçoit rien des autres applis, donc on revérifie. */
     private val recheck = Runnable { scan() }
     private val settledScan = Runnable { scan() }
     private val delayedScan = Runnable { scanPending = false; scan() }
+
+    /** Juste après un changement d'écran, on guette l'arrivée du lecteur sans attendre le prochain signal. */
+    private val burst = Runnable { scan() }
 
     override fun onServiceConnected() {
         settings = Settings(this)
@@ -39,9 +46,15 @@ class BlockerService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!::overlay.isInitialized || !settings.consent) return
         val app = TargetApp.of(event.packageName) ?: return
-        if (settings.mode(app) == Mode.OFF) return
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) onScroll(app, event)
-        requestScan(urgent = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
+        if (!settings.blocked(app)) return
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_VIEW_SCROLLED -> onScroll(app, event)
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                burstUntil = SystemClock.uptimeMillis() + BURST_MS
+                return scan()
+            }
+        }
+        requestScan()
     }
 
     override fun onInterrupt() = hide()
@@ -52,44 +65,50 @@ class BlockerService : AccessibilityService() {
         super.onDestroy()
     }
 
-    private fun requestScan(urgent: Boolean) {
-        if (urgent) return scan()
+    private fun requestScan() {
         if (scanPending) return
+        val wait = lastScan + interval - SystemClock.uptimeMillis()
+        if (wait <= 0) return scan()
         scanPending = true
-        val wait = (lastScan + SCAN_INTERVAL_MS - SystemClock.uptimeMillis()).coerceAtLeast(0)
         handler.postDelayed(delayedScan, wait)
     }
 
     private fun scan() {
-        handler.removeCallbacks(delayedScan)
-        handler.removeCallbacks(recheck)
+        listOf(delayedScan, recheck, settledScan, burst).forEach(handler::removeCallbacks)
         scanPending = false
         lastScan = SystemClock.uptimeMillis()
         val root = foregroundRoot()
         val app = TargetApp.of(root?.packageName)
         if (root == null || app == null || !settings.consent) return hide()
-        val mode = settings.mode(app)
-        if (mode == Mode.OFF) return hide()
-        val screen = Detector.detect(app, snapshot(root))
-        trace { "scan $screen" }
-        apply(sessions.getValue(app).onScreen(mode, screen, lastScan))
+        val rules = settings.rules(app)
+        if (!rules.blocked) {
+            sessions.getValue(app).onScreen(rules, Screen.Other, lastScan)
+            return hide()
+        }
+        val screen = Detector.detect(app, LiveScreen(root))
+        apply(sessions.getValue(app).onScreen(rules, screen, lastScan))
+        val now = SystemClock.uptimeMillis()
+        trace { "scan $screen ${now - lastScan}ms" }
+        // Cadence rapide tant qu'un lecteur peut surgir ; lente quand il est déjà là ou que l'analyse est lourde.
+        interval = if (Detector.isFast(app) && screen !is Screen.Viewer) FAST_SCAN_MS else SLOW_SCAN_MS
+        if (screen !is Screen.Viewer && now < burstUntil) handler.postDelayed(burst, interval)
     }
 
     private fun onScroll(app: TargetApp, event: AccessibilityEvent) {
-        val source = event.source
-        trace { "scroll src=${source?.viewIdResourceName} cls=${event.className} from=${event.fromIndex} to=${event.toIndex} y=${event.scrollY}" }
-        if (source == null) return
-        val root = foregroundRoot() ?: return
-        val screen = Rect().also(root::getBoundsInScreen).toBox()
-        // Ne compte que le lecteur : ni les commentaires ni les carrousels.
-        if (!Detector.isLarge(Rect().also(source::getBoundsInScreen).toBox(), screen)) return
-        val deltaY = if (android.os.Build.VERSION.SDK_INT >= 28) event.scrollDeltaY else 0
-        val mode = settings.mode(app)
-        val box = sessions.getValue(app).onViewerScroll(mode, event.fromIndex, event.toIndex, deltaY, SystemClock.uptimeMillis())
+        val session = sessions.getValue(app)
+        val viewer = session.viewer ?: return
+        val source = event.source ?: return
+        val id = source.viewIdResourceName?.substringAfter(":id/")
+        if (!Detector.isViewerScroll(app, id, source.box(), viewer)) return
+        trace { "scroll $id from=${event.fromIndex} to=${event.toIndex}" }
+        val deltaY = if (Build.VERSION.SDK_INT >= 28) event.scrollDeltaY else 0
+        val box = session.onViewerScroll(
+            settings.rules(app), event.fromIndex, event.toIndex, deltaY, SystemClock.uptimeMillis(),
+        )
         if (box != null) return apply(box)
         // Revérifie une fois le doigt relevé, au cas où la liste s'arrête entre deux vidéos.
         handler.removeCallbacks(settledScan)
-        handler.postDelayed(settledScan, Session.STRADDLE_MS + 100)
+        handler.postDelayed(settledScan, Session.STRADDLE_MS + 30)
     }
 
     private fun apply(box: Box?) {
@@ -117,28 +136,27 @@ class BlockerService : AccessibilityService() {
         return top.root
     }
 
-    private fun snapshot(root: AccessibilityNodeInfo): UiNode {
-        var budget = MAX_NODES
-        fun copy(n: AccessibilityNodeInfo, depth: Int): UiNode {
-            budget--
-            val children = ArrayList<UiNode>()
-            if (depth < MAX_DEPTH && n.isVisibleToUser) {
-                for (i in 0 until n.childCount) {
-                    if (budget <= 0) break
-                    n.getChild(i)?.let { children += copy(it, depth + 1) }
+    private class LiveScreen(private val root: AccessibilityNodeInfo) : ScreenView {
+        override val box = root.box()
+
+        override fun byId(id: String): List<UiNode> =
+            root.findAccessibilityNodeInfosByViewId("${root.packageName}:id/$id").map { it.copy(emptyList()) }
+
+        override val tree by lazy {
+            var budget = MAX_NODES
+            fun visit(n: AccessibilityNodeInfo, depth: Int): UiNode {
+                budget--
+                val children = ArrayList<UiNode>()
+                if (depth < MAX_DEPTH && n.isVisibleToUser) {
+                    for (i in 0 until n.childCount) {
+                        if (budget <= 0) break
+                        n.getChild(i)?.let { children += visit(it, depth + 1) }
+                    }
                 }
+                return n.copy(children)
             }
-            return UiNode(
-                id = n.viewIdResourceName?.substringAfter(":id/"),
-                cls = n.className?.toString().orEmpty(),
-                box = Rect().also(n::getBoundsInScreen).toBox(),
-                visible = n.isVisibleToUser,
-                scrollable = n.isScrollable,
-                editable = n.isEditable,
-                children = children,
-            )
+            visit(root, 0)
         }
-        return copy(root, 0)
     }
 
     /** Structure seulement, jamais de texte, et uniquement dans la version de test. */
@@ -146,12 +164,30 @@ class BlockerService : AccessibilityService() {
         if (BuildConfig.DEBUG) Log.d("NoScroll", message())
     }
 
-    private fun Rect.toBox() = Box(left, top, right, bottom)
-
     private companion object {
-        const val SCAN_INTERVAL_MS = 120L
+        const val FAST_SCAN_MS = 50L
+        const val SLOW_SCAN_MS = 200L
+        const val BURST_MS = 1200L
         const val RECHECK_MS = 400L
         const val MAX_NODES = 1500
         const val MAX_DEPTH = 50
+
+        fun AccessibilityNodeInfo.box() = Rect().also(::getBoundsInScreen).run { Box(left, top, right, bottom) }
+
+        fun AccessibilityNodeInfo.copy(children: List<UiNode>): UiNode {
+            val box = box()
+            @Suppress("DEPRECATION") // Seule mesure non rognée aux bords de l'écran.
+            val full = Rect().also(::getBoundsInParent).height()
+            return UiNode(
+                id = viewIdResourceName?.substringAfter(":id/"),
+                cls = className?.toString().orEmpty(),
+                box = box,
+                fullHeight = if (full > 0) full else box.height,
+                visible = isVisibleToUser,
+                scrollable = isScrollable,
+                editable = isEditable,
+                children = children,
+            )
+        }
     }
 }

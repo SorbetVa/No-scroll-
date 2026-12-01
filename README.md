@@ -1,6 +1,6 @@
 # NoScroll
 
-Bloque les flux de vidéos courtes d'Instagram, TikTok et YouTube. Gratuit, sans pub, sans collecte de données.
+Bloque les flux de vidéos courtes d'Instagram, TikTok, YouTube et Facebook (Android). Gratuit, sans pub, sans collecte de données.
 
 | | Android | iPhone |
 |---|---|---|

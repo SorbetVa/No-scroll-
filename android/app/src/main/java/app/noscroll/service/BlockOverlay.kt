@@ -17,13 +17,17 @@ import app.noscroll.R
 import app.noscroll.core.Box
 
 /** Voile posé sur la zone de vidéo : il intercepte le toucher, donc le défilement. */
-class BlockOverlay(private val service: AccessibilityService, private val onLeave: () -> Unit) {
+class BlockOverlay(private val service: AccessibilityService, onLeave: () -> Unit) {
     private val wm = service.getSystemService(WindowManager::class.java)
     private val audio = service.getSystemService(AudioManager::class.java)
     // Prendre le focus audio met la vidéo en pause sous le voile.
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
         .build()
+    // Préparé d'avance : rien à construire au moment de bloquer.
+    private val veil = LayoutInflater.from(service).inflate(R.layout.overlay, null).apply {
+        findViewById<Button>(R.id.leave).setOnClickListener { onLeave() }
+    }
     private var view: View? = null
     private var shown: Box? = null
 
@@ -44,11 +48,9 @@ class BlockOverlay(private val service: AccessibilityService, private val onLeav
         if (current != null) {
             wm.updateViewLayout(current, params)
         } else {
-            val v = LayoutInflater.from(service).inflate(R.layout.overlay, null)
-            v.findViewById<Button>(R.id.leave).setOnClickListener { onLeave() }
-            wm.addView(v, params)
-            if (ValueAnimator.areAnimatorsEnabled()) v.findViewById<LogoView>(R.id.logo).play()
-            view = v
+            wm.addView(veil, params)
+            if (ValueAnimator.areAnimatorsEnabled()) veil.findViewById<LogoView>(R.id.logo).play()
+            view = veil
             audio.requestAudioFocus(focus)
         }
         shown = box
@@ -56,7 +58,7 @@ class BlockOverlay(private val service: AccessibilityService, private val onLeav
 
     fun hide() {
         val v = view ?: return
-        wm.removeView(v)
+        wm.removeViewImmediate(v)
         audio.abandonAudioFocusRequest(focus)
         view = null
         shown = null

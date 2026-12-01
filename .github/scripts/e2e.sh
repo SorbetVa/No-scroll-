@@ -21,7 +21,7 @@ trap 'fail $LINENO' ERR
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/fixture/build/outputs/apk/debug/fixture-debug.apk
 configure() { # configure <réglages en plus>
-  echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
+  echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent_2" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
   adb push settings.xml /data/local/tmp/settings.xml
   adb shell chmod 644 /data/local/tmp/settings.xml
   adb shell "run-as $APP mkdir -p shared_prefs"
@@ -61,6 +61,16 @@ adb shell input keyevent HOME; sleep 2; expect non 5-voile-retire
 open_screen thread; expect non 6-conversation
 open_screen reels;  expect oui 7-video-recue-bloquee
 adb shell input keyevent HOME; sleep 2; expect non 8-voile-retire
+# Option : première vidéo seulement, sans seconde chance en rouvrant.
+configure '<boolean name="first_INSTAGRAM" value="true" />'
+size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
+open_screen home;  expect non 9-home
+open_screen reels; expect non 10-premiere-visible
+adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*2/10)) 300
+expect oui 11-suivante-bloquee
+open_screen home; expect non 12-sortie
+open_screen reels; expect oui 13-rouvrir-bloque
+adb shell input keyevent HOME; sleep 2
 # Option : vidéos reçues autorisées.
 configure '<boolean name="messages_INSTAGRAM" value="false" />'
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}

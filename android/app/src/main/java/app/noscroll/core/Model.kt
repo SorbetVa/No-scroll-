@@ -1,22 +1,21 @@
 package app.noscroll.core
 
-/** Ce qu'on bloque dans une application. */
-enum class Mode {
-    OFF,
-
-    /** Flux de vidéos bloqué ; une vidéo reçue en message reste lisible, sans passer à la suivante. */
-    SCROLL,
-
-    /** Flux bloqué, et vidéos reçues en message aussi. */
-    SCROLL_AND_MESSAGES,
-}
+/** Réglages d'une application. */
+data class Rules(
+    val blocked: Boolean,
+    /** La première vidéo ouverte reste visible, sans pouvoir passer à la suivante. */
+    val allowFirst: Boolean = false,
+    /** Une vidéo reçue en message reste visible, sans pouvoir passer à la suivante. */
+    val allowReceived: Boolean = false,
+)
 
 enum class TargetApp(val packages: Set<String>, val hasMessages: Boolean) {
     INSTAGRAM(setOf("com.instagram.android"), hasMessages = true),
     TIKTOK(setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill"), hasMessages = true),
+    YOUTUBE(setOf("com.google.android.youtube"), hasMessages = false),
 
-    /** Pas de messagerie dans YouTube. */
-    YOUTUBE(setOf("com.google.android.youtube"), hasMessages = false);
+    /** Les messages de Facebook sont dans Messenger, une autre application. */
+    FACEBOOK(setOf("com.facebook.katana"), hasMessages = false);
 
     companion object {
         fun of(packageName: CharSequence?): TargetApp? =
@@ -34,6 +33,8 @@ class UiNode(
     val id: String? = null,
     val cls: String = "",
     val box: Box,
+    /** Hauteur réelle, y compris la partie hors de l'écran. */
+    val fullHeight: Int = box.height,
     val visible: Boolean = true,
     val scrollable: Boolean = false,
     val editable: Boolean = false,
@@ -46,6 +47,13 @@ class UiNode(
             for (c in children) yieldAll(c.walk())
         }
     }
+}
+
+/** Écran à analyser. [byId] est rapide, [tree] recopie tout l'écran : à éviter quand on peut. */
+interface ScreenView {
+    val box: Box
+    fun byId(id: String): List<UiNode>
+    val tree: UiNode
 }
 
 sealed interface Screen {

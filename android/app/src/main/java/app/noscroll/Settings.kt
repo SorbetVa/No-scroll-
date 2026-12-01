@@ -1,7 +1,7 @@
 package app.noscroll
 
 import android.content.Context
-import app.noscroll.core.Mode
+import app.noscroll.core.Rules
 import app.noscroll.core.TargetApp
 
 class Settings(context: Context) {
@@ -10,17 +10,24 @@ class Settings(context: Context) {
     fun blocked(app: TargetApp) = prefs.getBoolean("block_${app.name}", false)
     fun setBlocked(app: TargetApp, value: Boolean) = prefs.edit().putBoolean("block_${app.name}", value).apply()
 
-    fun messages(app: TargetApp) = app.hasMessages && prefs.getBoolean("messages_${app.name}", true)
+    fun first(app: TargetApp) = prefs.getBoolean("first_${app.name}", false)
+    fun setFirst(app: TargetApp, value: Boolean) = prefs.edit().putBoolean("first_${app.name}", value).apply()
+
+    /** Bloquer aussi les vidéos reçues en message. */
+    fun messages(app: TargetApp) = prefs.getBoolean("messages_${app.name}", true)
     fun setMessages(app: TargetApp, value: Boolean) = prefs.edit().putBoolean("messages_${app.name}", value).apply()
 
-    fun mode(app: TargetApp) = when {
-        !blocked(app) -> Mode.OFF
-        messages(app) -> Mode.SCROLL_AND_MESSAGES
-        else -> Mode.SCROLL
-    }
+    fun rules(app: TargetApp) = Rules(
+        blocked = blocked(app),
+        allowFirst = first(app),
+        allowReceived = app.hasMessages && !messages(app),
+    )
 
-    /** Accord donné après l'écran d'information sur l'accessibilité. Sans lui, le service ne fait rien. */
+    /**
+     * Accord donné après l'écran d'information sur l'accessibilité. Sans lui, le service ne fait rien.
+     * Le numéro change quand l'information change : ici, ajout de Facebook.
+     */
     var consent: Boolean
-        get() = prefs.getBoolean("consent", false)
-        set(value) = prefs.edit().putBoolean("consent", value).apply()
+        get() = prefs.getBoolean("consent_2", false)
+        set(value) = prefs.edit().putBoolean("consent_2", value).apply()
 }

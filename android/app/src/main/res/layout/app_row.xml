@@ -13,8 +13,12 @@
             android:switchMinWidth="60dp" android:thumb="@drawable/switch_thumb" android:track="@drawable/switch_track"
             android:saveEnabled="false" android:showText="false" />
     </LinearLayout>
-    <Switch android:id="@+id/messages" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <Switch android:id="@+id/first" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:minHeight="48dp" android:switchMinWidth="60dp" android:switchPadding="16dp"
+        android:saveEnabled="false" android:showText="false" android:text="@string/first" android:textColor="@color/black" android:textSize="15sp"
+        android:thumb="@drawable/switch_thumb" android:track="@drawable/switch_track" android:visibility="gone" />
+    <Switch android:id="@+id/messages" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:minHeight="48dp" android:switchMinWidth="60dp" android:switchPadding="16dp"
         android:saveEnabled="false" android:showText="false" android:text="@string/messages" android:textColor="@color/black" android:textSize="15sp"
         android:thumb="@drawable/switch_thumb" android:track="@drawable/switch_track" android:visibility="gone" />
 </LinearLayout>
