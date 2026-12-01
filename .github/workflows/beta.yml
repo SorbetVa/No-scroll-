@@ -1,0 +1,15 @@
+name: beta
+# Met en ligne dist/NoScroll.apk à une adresse fixe quand on pousse un tag beta-*.
+on:
+  push: { tags: ["beta-*"] }
+permissions: { contents: write }
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          (cd dist && sha256sum -c NoScroll.apk.sha256)
+          gh release view beta >/dev/null 2>&1 || gh release create beta --prerelease --target "$GITHUB_SHA" --title "NoScroll (bêta)" --notes "Version de test pour Android 8 et plus. Télécharge NoScroll.apk, ouvre-le et laisse-toi guider."
+          gh release upload beta dist/NoScroll.apk --clobber

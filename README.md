@@ -1,5 +1,7 @@
 # NoScroll
 
+**[⬇ Télécharger pour Android (bêta)](https://github.com/SorbetVa/No-scroll-/releases/download/beta/NoScroll.apk)** · [☕ Offrir un café](https://paypal.me/SorbetVa3)
+
 Bloque les flux de vidéos courtes d'Instagram, TikTok, YouTube et Facebook (Android). Gratuit, sans pub, sans collecte de données.
 
 | | Android | iPhone |
