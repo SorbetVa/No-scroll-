@@ -10,33 +10,30 @@ class Session {
     private var baseline: Int? = null
     private var travelled = 0
     private var scrolledAway = false
+    private var sheet = false
 
     /** Depuis quand une autre vidéo est partiellement visible. */
     private var straddlingSince: Long? = null
-
-    /** Après une tentative de défilement, rouvrir le flux ne redonne pas une « première » vidéo. */
-    private var feedBlockedUntil = Long.MIN_VALUE
 
     /** Zone du lecteur affiché, s'il y en a un. */
     var viewer: Box? = null
         private set
 
-    /** Zone à couvrir, ou null s'il ne faut rien bloquer. */
-    fun onScreen(rules: Rules, screen: Screen, now: Long): Box? {
+    fun onScreen(rules: Rules, screen: Screen, now: Long): Action {
         if (!rules.blocked) {
             clear()
-            return null
+            return Action.Nothing
         }
         when (screen) {
             Screen.Conversation -> {
                 clear()
                 fromConversation = true
-                return null
+                return Action.Nothing
             }
             Screen.Other -> {
                 viewer = null
                 if (otherSince == null) otherSince = now
-                return null
+                return Action.Nothing
             }
             is Screen.Viewer -> {
                 // Un court écran de chargement avant la vidéo est toléré.
@@ -45,20 +42,22 @@ class Session {
                 otherSince = null
                 if (viewerSince == null) viewerSince = now
                 viewer = screen.box
+                sheet = screen.sheet
                 straddlingSince?.let { if (now - it >= STRADDLE_MS) scrolledAway = true }
-                return decide(rules, now)
+                return decide(rules)
             }
         }
     }
 
     /** Le lecteur a défilé. [first] et [last] sont les pages visibles, -1 si l'application ne les donne pas. */
-    fun onViewerScroll(rules: Rules, first: Int, last: Int, deltaY: Int, now: Long): Box? {
+    fun onViewerScroll(rules: Rules, first: Int, last: Int, deltaY: Int, now: Long): Action {
         val since = viewerSince
-        if (viewer == null || since == null) return null
-        if (now - since < SETTLE_MS) {
-            if (first >= 0) baseline = first
-        } else if (first >= 0) {
-            val start = baseline ?: 0
+        if (viewer == null || since == null) return Action.Nothing
+        val start = baseline
+        // Le premier signal donne la page de départ : le bouclier empêche l'utilisateur de défiler avant.
+        if (first >= 0 && (start == null || now - since < SETTLE_MS)) {
+            baseline = first
+        } else if (first >= 0 && start != null) {
             if (first > start || (last in 0 until start)) scrolledAway = true
             val straddling = first < start || last > start
             straddlingSince = if (straddling) straddlingSince ?: now else null
@@ -66,18 +65,17 @@ class Session {
             travelled += deltaY
             if (abs(travelled) > MAX_TRAVEL_PX) scrolledAway = true
         }
-        return decide(rules, now)
+        return decide(rules)
     }
 
-    private fun decide(rules: Rules, now: Long): Box? {
-        if (!rules.blocked) return null
-        val allowed = if (fromConversation) {
-            rules.allowReceived && !scrolledAway
-        } else {
-            if (scrolledAway) feedBlockedUntil = now + FEED_COOLDOWN_MS
-            rules.allowFirst && now >= feedBlockedUntil
+    private fun decide(rules: Rules): Action {
+        val box = viewer ?: return Action.Nothing
+        val allowed = !rules.blocked || (if (fromConversation) rules.allowReceived else rules.allowFirst)
+        return when {
+            !allowed || scrolledAway -> Action.Veil(box)
+            sheet -> Action.Nothing
+            else -> Action.Shield(box)
         }
-        return if (allowed) null else viewer
     }
 
     private fun clear() {
@@ -89,13 +87,14 @@ class Session {
         scrolledAway = false
         straddlingSince = null
         viewer = null
+        sheet = false
     }
 
     companion object {
         const val MAX_GAP_MS = 1500L
-        const val SETTLE_MS = 800L
+        /** Un glissement parti avant la pose du bouclier : la vidéo obtenue devient la première. */
+        const val SETTLE_MS = 1000L
         const val STRADDLE_MS = 250L
         const val MAX_TRAVEL_PX = 300
-        const val FEED_COOLDOWN_MS = 5 * 60_000L
     }
 }

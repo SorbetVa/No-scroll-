@@ -10,6 +10,7 @@ object Detector {
     private val instagramViewer = listOf("clips_viewer_view_pager", "clips_video_container", "clips_media_component")
     private val instagramThread = listOf("message_list", "thread_fragment_container", "row_thread_composer_edittext")
     private val youtubeViewer = listOf("reel_recycler", "reel_watch_fragment_root", "reel_player_page_container")
+    private val sheets = listOf("layout_container_bottom_sheet", "engagement_panel_wrapper")
     private val navBars = listOf("tab_bar", "pivot_bar", "bottom_navigation")
 
     /** Analyse légère (par identifiants), utilisable à cadence rapide. */
@@ -36,7 +37,8 @@ object Detector {
         for (id in viewer) {
             // La taille écarte les aperçus intégrés au fil ou aux conversations.
             val node = view.byId(id).firstOrNull { it.visible && isLarge(it.box, view.box) } ?: continue
-            return Screen.Viewer(aboveNavBar(node.box, view))
+            val sheet = sheets.any { s -> view.byId(s).any { it.visible && it.box.height > view.box.height * 0.2 } }
+            return Screen.Viewer(aboveNavBar(node.box, view), sheet)
         }
         val inThread = thread.any { id -> view.byId(id).any { it.visible } }
         return if (inThread) Screen.Conversation else Screen.Other
@@ -48,7 +50,11 @@ object Detector {
      */
     private fun byStructure(root: UiNode, conversations: Boolean): Screen {
         val nodes = root.walk().toList()
-        nodes.firstOrNull { isFullPagePager(it, root.box) }?.let { return Screen.Viewer(it.box) }
+        nodes.firstOrNull { isFullPagePager(it, root.box) }?.let { pager ->
+            val inside = pager.walk().toSet()
+            val sheet = nodes.any { it.scrollable && it !in inside && pager !in it.walk() && it.box.height >= root.box.height * 0.3 && it.box.top > pager.box.top }
+            return Screen.Viewer(pager.box, sheet)
+        }
         if (!conversations) return Screen.Other
         val composer = nodes.firstOrNull { it.editable } ?: return Screen.Other
         // Clavier ouvert, le champ remonte : une liste défilante au-dessus suffit alors.

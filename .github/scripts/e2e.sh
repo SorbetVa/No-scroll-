@@ -70,27 +70,31 @@ adb shell input keyevent HOME; sleep 2; expect non 5-voile-retire
 open_screen thread; expect non 6-conversation
 open_screen reels;  expect oui 7-video-recue-bloquee
 adb shell input keyevent HOME; sleep 2; expect non 8-voile-retire
-# Option : première vidéo seulement, sans seconde chance en rouvrant.
-configure '<boolean name="first_INSTAGRAM" value="true" />'
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
+shielded() { # shielded <nom> : vidéo visible, glissements sans effet, touchers transmis
+  expect non "$1-sans-voile" || return 1
+  for _ in 1 2 3 4 5; do adb shell dumpsys window windows > dump.txt; grep -q NoScrollShield dump.txt && break; sleep 1; done
+  grep -q NoScrollShield dump.txt || { echo "$1 : bouclier absent" | tee -a "$out/resultats.txt"; return 1; }
+  adb logcat -c || true
+  for _ in 1 2 3 4; do adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*2/10)) 150; done
+  adb shell input tap $((w/2)) $((h/2)); sleep 3
+  adb logcat -d -s Fixture:D > fixture.txt
+  if grep -q moved fixture.txt; then echo "$1 : la vidéo a défilé" | tee -a "$out/resultats.txt"; return 1; fi
+  grep -q 'tap 0' fixture.txt || { echo "$1 : toucher non transmis" | tee -a "$out/resultats.txt"; return 1; }
+  expect non "$1-apres" || return 1
+  echo "$1 : ok" | tee -a "$out/resultats.txt"
+}
+# Option : première vidéo seulement.
+configure '<boolean name="first_INSTAGRAM" value="true" />'
 open_screen home;  expect non 9-home
-open_screen reels; expect non 10-premiere-visible
-adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*2/10)) 300
-expect oui 11-suivante-bloquee
-open_screen home; expect non 12-sortie
-open_screen reels; expect oui 13-rouvrir-bloque
+for n in 1 2 3; do open_screen home; open_screen reels; shielded "10-premiere-$n"; done
+adb shell input keyevent HOME; sleep 2
+adb shell dumpsys window windows > dump.txt; ! grep -q NoScrollShield dump.txt
+# Première vidéo permise, mais pas celles reçues en message.
+open_screen thread; expect non 11-conversation
+open_screen reels;  expect oui 12-recue-bloquee
 adb shell input keyevent HOME; sleep 2
 # Option : vidéos reçues autorisées.
 configure '<boolean name="messages_INSTAGRAM" value="false" />'
-size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
-bad=0
-for n in 1 2 3 4 5 6; do
-  adb logcat -c || true
-  open_screen thread; expect non "6-conversation-$n" || bad=1
-  open_screen reels;  expect non "7-video-recue-$n" || bad=1
-  adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*2/10)) 300
-  expect oui "8-suivante-bloquee-$n" || bad=1
-  echo "::notice title=essai $n $(tail -1 "$out/resultats.txt")::$(adb logcat -d -s NoScroll:D | grep -v beginning | cut -c34- | tail -30 | tr '\n' '~')"
-  adb shell input keyevent HOME; sleep 2
-done
-[ "$bad" = 0 ]
+for n in 1 2 3; do open_screen thread; expect non "13-conversation-$n"; open_screen reels; shielded "14-recue-$n"; done
+echo "::notice title=resultats::$(tr '\n' '~' < "$out/resultats.txt")"

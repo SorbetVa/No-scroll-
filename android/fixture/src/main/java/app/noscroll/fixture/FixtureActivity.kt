@@ -3,8 +3,10 @@ package app.noscroll.fixture
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
 import android.widget.BaseAdapter
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
@@ -40,6 +42,13 @@ class FixtureActivity : Activity() {
 
     private fun pager() = ListView(this).apply {
         id = R.id.clips_viewer_view_pager
+        setOnItemClickListener { _, _, position, _ -> Log.d("Fixture", "tap $position") }
+        setOnScrollListener(object : AbsListView.OnScrollListener {
+            override fun onScrollStateChanged(view: AbsListView, state: Int) = Unit
+            override fun onScroll(view: AbsListView, first: Int, visible: Int, total: Int) {
+                if (first > 0 || (view.getChildAt(0)?.top ?: 0) < 0) Log.d("Fixture", "moved")
+            }
+        })
         adapter = object : BaseAdapter() {
             override fun getCount() = 20
             override fun getItem(position: Int): Any = position

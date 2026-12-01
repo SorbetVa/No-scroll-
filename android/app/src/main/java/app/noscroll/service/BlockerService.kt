@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import app.noscroll.BuildConfig
 import app.noscroll.Settings
+import app.noscroll.core.Action
 import app.noscroll.core.Box
 import app.noscroll.core.Detector
 import app.noscroll.core.Screen
@@ -28,6 +29,7 @@ class BlockerService : AccessibilityService() {
     private var lastScan = 0L
     private var scanPending = false
     private var interval = SLOW_SCAN_MS
+    private var misses = 0
     private var burstUntil = 0L
 
     /** Tant que le voile est affiché : le service ne reçoit rien des autres applis, donc on revérifie. */
@@ -40,7 +42,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onServiceConnected() {
         settings = Settings(this)
-        overlay = BlockOverlay(this, onLeave = ::leave)
+        overlay = BlockOverlay(this, onLeave = ::leave, onTap = ::forward)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -78,9 +80,16 @@ class BlockerService : AccessibilityService() {
         listOf(delayedScan, recheck, burst).forEach(handler::removeCallbacks)
         scanPending = false
         lastScan = SystemClock.uptimeMillis()
+        if (!settings.consent || shadeOpen()) return hide()
         val root = foregroundRoot()
-        val app = TargetApp.of(root?.packageName)
-        if (root == null || app == null || !settings.consent) return hide()
+        if (root == null) {
+            // Android ne donne parfois pas la fenêtre un court instant : on garde la protection.
+            if (++misses > MAX_MISSES) return hide()
+            handler.postDelayed(recheck, FAST_SCAN_MS)
+            return
+        }
+        misses = 0
+        val app = TargetApp.of(root.packageName) ?: return hide()
         val rules = settings.rules(app)
         if (!rules.blocked) {
             sessions.getValue(app).onScreen(rules, Screen.Other, lastScan)
@@ -103,18 +112,22 @@ class BlockerService : AccessibilityService() {
         if (!Detector.isViewerScroll(app, id, source.box(), viewer)) return
         trace { "scroll $id from=${event.fromIndex} to=${event.toIndex}" }
         val deltaY = if (Build.VERSION.SDK_INT >= 28) event.scrollDeltaY else 0
-        val box = session.onViewerScroll(
+        val action = session.onViewerScroll(
             settings.rules(app), event.fromIndex, event.toIndex, deltaY, SystemClock.uptimeMillis(),
         )
-        if (box != null) return apply(box)
+        if (action is Action.Veil) return apply(action)
         // Revérifie une fois le doigt relevé, au cas où la liste s'arrête entre deux vidéos.
         handler.removeCallbacks(settledScan)
         handler.postDelayed(settledScan, Session.STRADDLE_MS + 30)
     }
 
-    private fun apply(box: Box?) {
-        if (box == null || box.width <= 0 || box.height <= 0) return hide()
-        overlay.show(box)
+    private fun apply(action: Action) {
+        when (action) {
+            Action.Nothing -> return hide()
+            is Action.Veil -> overlay.veil(action.box)
+            // Clavier ouvert : l'utilisateur écrit un commentaire.
+            is Action.Shield -> if (keyboardOpen()) return hide() else overlay.shield(action.box)
+        }
         handler.removeCallbacks(recheck)
         handler.postDelayed(recheck, RECHECK_MS)
     }
@@ -135,6 +148,32 @@ class BlockerService : AccessibilityService() {
         val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
         val top = apps.firstOrNull { it.isFocused } ?: apps.maxByOrNull { it.layer } ?: return null
         return top.root
+    }
+
+    /** Volet de notifications ouvert : ne rien poser par-dessus. */
+    private fun shadeOpen() = windows.any { it.type == AccessibilityWindowInfo.TYPE_SYSTEM && it.isFocused }
+
+    private fun keyboardOpen() = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+    /** Transmet à l'application un toucher fait sur le bouclier : like, pause, commentaires... */
+    private fun forward(x: Int, y: Int, long: Boolean) {
+        val root = foregroundRoot() ?: return
+        if (TargetApp.of(root.packageName) == null) return
+        val done = press(root, x, y, long, 0)
+        trace { "toucher transmis=$done" }
+        requestScan()
+    }
+
+    /** Essaie l'élément le plus profond sous le doigt, puis remonte. */
+    private fun press(n: AccessibilityNodeInfo, x: Int, y: Int, long: Boolean, depth: Int): Boolean {
+        if (depth > MAX_DEPTH || !n.isVisibleToUser) return false
+        val box = Rect().also(n::getBoundsInScreen)
+        if (!box.contains(x, y)) return false
+        for (i in n.childCount - 1 downTo 0) {
+            if (n.getChild(i)?.let { press(it, x, y, long, depth + 1) } == true) return true
+        }
+        return if (long) n.isLongClickable && n.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)
+        else n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
     private class LiveScreen(private val root: AccessibilityNodeInfo) : ScreenView {
@@ -169,7 +208,8 @@ class BlockerService : AccessibilityService() {
         const val FAST_SCAN_MS = 50L
         const val SLOW_SCAN_MS = 200L
         const val BURST_MS = 1200L
-        const val RECHECK_MS = 400L
+        const val RECHECK_MS = 250L
+        const val MAX_MISSES = 10
         const val MAX_NODES = 1500
         const val MAX_DEPTH = 50
 
