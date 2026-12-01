@@ -38,10 +38,29 @@ class CoreTest {
         assertEquals(Screen.Other, detect(TargetApp.YOUTUBE, tree(UiNode("watch_player", box = full))))
     }
 
-    @Test fun `flux tiktok dans un pager horizontal`() {
-        val feed = UiNode(cls = "androidx.viewpager.widget.ViewPager", box = Box(0, 0, 1080, 2250), scrollable = true, children = listOf(UiNode(box = Box(0, 0, 1080, 2250))))
-        val tabs = UiNode(cls = "androidx.viewpager.widget.ViewPager", box = full, scrollable = true, children = listOf(UiNode(box = full, children = listOf(feed))))
-        assertEquals(Screen.Viewer(feed.box), detect(TargetApp.TIKTOK, tree(tabs)))
+    /** Colonne like, commentaires, partage. */
+    private fun column() = listOf(1200, 1400, 1600).map { UiNode(box = Box(940, it, 1060, it + 120), clickable = true) }
+    private fun page(h: Int = 2400, extra: List<UiNode> = column()) = UiNode(box = Box(0, 0, 1080, minOf(h, 2400)), fullHeight = h, children = extra)
+    private fun pager(box: Box, child: UiNode) = UiNode(cls = "androidx.viewpager.widget.ViewPager", box = box, scrollable = true, children = listOf(child))
+
+    @Test fun `fil tiktok par identifiant, onglets laisses libres`() = assertEquals(
+        Screen.Viewer(Box(0, 0, 1080, 2268)),
+        detect(TargetApp.TIKTOK, tree(UiNode("view_pager_layout_wrapper", box = full))),
+    )
+
+    @Test fun `video tiktok sans identifiant`() = assertEquals(viewer, detect(TargetApp.TIKTOK, tree(pager(full, page()))))
+
+    @Test fun `connexion tiktok ignoree`() {
+        // Relevé sur TikTok 48 : onglets téléphone / e-mail.
+        val box = Box(0, 667, 1080, 2337)
+        assertEquals(Screen.Other, detect(TargetApp.TIKTOK, tree(pager(box, UiNode(box = box, children = listOf(UiNode(box = Box(60, 800, 1020, 900), editable = true, clickable = true)))))))
+    }
+
+    @Test fun `accueil plein ecran sans colonne de boutons ignore`() {
+        for (app in listOf(TargetApp.TIKTOK, TargetApp.FACEBOOK)) {
+            assertEquals(Screen.Other, detect(app, tree(pager(full, page(extra = emptyList())))))
+            assertEquals(Screen.Other, detect(app, tree(pager(full, page(extra = column() + UiNode(box = Box(60, 800, 1020, 900), editable = true))))))
+        }
     }
 
     @Test fun `messages tiktok`() {
@@ -137,9 +156,8 @@ class CoreTest {
     }
 
     @Test fun `reels facebook, mais pas une longue publication`() {
-        fun list(pageHeight: Int) = tree(UiNode(cls = "androidx.recyclerview.widget.RecyclerView", box = full, scrollable = true, children = listOf(UiNode(box = full, fullHeight = pageHeight))))
-        assertEquals(viewer, detect(TargetApp.FACEBOOK, list(2400)))
-        assertEquals(Screen.Other, detect(TargetApp.FACEBOOK, list(3900)))
+        assertEquals(viewer, detect(TargetApp.FACEBOOK, tree(pager(full, page()))))
+        assertEquals(Screen.Other, detect(TargetApp.FACEBOOK, tree(pager(full, page(h = 3900)))))
     }
 
     @Test fun `defilement des commentaires ignore`() {

@@ -38,6 +38,7 @@ class UiNode(
     val visible: Boolean = true,
     val scrollable: Boolean = false,
     val editable: Boolean = false,
+    val clickable: Boolean = false,
     val children: List<UiNode> = emptyList(),
 ) {
     /** Parcours des éléments visibles. */

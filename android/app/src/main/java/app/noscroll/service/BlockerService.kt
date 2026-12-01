@@ -228,6 +228,7 @@ class BlockerService : AccessibilityService() {
                 visible = isVisibleToUser,
                 scrollable = isScrollable,
                 editable = isEditable,
+                clickable = isClickable,
                 children = children,
             )
         }

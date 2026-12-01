@@ -10,6 +10,7 @@ object Detector {
     private val instagramViewer = listOf("clips_viewer_view_pager", "clips_video_container", "clips_media_component")
     private val instagramThread = listOf("message_list", "thread_fragment_container", "row_thread_composer_edittext")
     private val youtubeViewer = listOf("reel_recycler", "reel_watch_fragment_root", "reel_player_page_container")
+    private val tiktokViewer = listOf("view_pager_layout_wrapper", "viewpager_container")
     private val sheets = listOf("layout_container_bottom_sheet", "engagement_panel_wrapper")
     private val navBars = listOf("tab_bar", "pivot_bar", "bottom_navigation")
 
@@ -19,7 +20,7 @@ object Detector {
     fun detect(app: TargetApp, view: ScreenView): Screen = when (app) {
         TargetApp.INSTAGRAM -> byIds(view, instagramViewer, instagramThread)
         TargetApp.YOUTUBE -> byIds(view, youtubeViewer, emptyList())
-        TargetApp.TIKTOK -> byStructure(view.tree, conversations = true)
+        TargetApp.TIKTOK -> tiktok(view)
         TargetApp.FACEBOOK -> byStructure(view.tree, conversations = false)
     }
 
@@ -30,7 +31,7 @@ object Detector {
         else -> listOf(
             source.left - viewer.left, source.right - viewer.right,
             source.top - viewer.top, source.bottom - viewer.bottom,
-        ).all { abs(it) <= viewer.height * 0.04 }
+        ).all { abs(it) <= viewer.height * 0.08 }
     }
 
     private fun byIds(view: ScreenView, viewer: List<String>, thread: List<String>): Screen {
@@ -44,9 +45,21 @@ object Detector {
         return if (inThread) Screen.Conversation else Screen.Other
     }
 
+    /** Le fil principal a des identifiants lisibles ; les vidéos ouvertes ailleurs n'en ont pas forcément. */
+    private fun tiktok(view: ScreenView): Screen {
+        for (id in tiktokViewer) {
+            val node = view.byId(id).firstOrNull { it.visible && isLarge(it.box, view.box) } ?: continue
+            // Les onglets sont dessinés par-dessus le bas du fil, sous un nom illisible.
+            val tabs = view.box.bottom - (view.box.height * TIKTOK_TABS).toInt()
+            return Screen.Viewer(node.box.copy(bottom = minOf(node.box.bottom, tabs)))
+        }
+        return byStructure(view.tree, conversations = true)
+    }
+
     /**
      * Pour les applications aux identifiants masqués : un défilant plein écran dont une seule page
-     * occupe exactement toute la hauteur, sans autre liste à l'intérieur.
+     * occupe exactement toute la hauteur, sans autre liste à l'intérieur, et portant la colonne
+     * de boutons à droite (like, commentaires, partage). Un formulaire ou un accueil n'a pas tout ça.
      */
     private fun byStructure(root: UiNode, conversations: Boolean): Screen {
         val nodes = root.walk().toList()
@@ -67,11 +80,27 @@ object Detector {
         if (!n.scrollable || !isLarge(n.box, screen)) return false
         if ("Pager" !in n.cls && "RecyclerView" !in n.cls) return false
         // Hauteur réelle égale à celle du défilant : une longue publication, elle, dépasse.
+        if (n.box.top - screen.top > screen.height * 0.15 || n.box.height < screen.height * 0.75) return false
         val page = n.children.firstOrNull {
             it.visible && it.box.height >= n.box.height * 0.9 && abs(it.fullHeight - n.box.height) <= n.box.height * 0.04
         } ?: return false
-        return page.walk().none { it.scrollable && it.box.height >= n.box.height * 0.5 }
+        val inside = page.walk().toList()
+        if (inside.any { it.editable || (it.scrollable && it.box.height >= n.box.height * 0.5) }) return false
+        return hasActionColumn(inside, n.box)
     }
+
+    /** Au moins trois boutons empilés contre le bord droit (gauche en arabe). */
+    private fun hasActionColumn(nodes: List<UiNode>, pager: Box): Boolean {
+        val buttons = nodes.filter {
+            it.clickable && it.box.width in 1..(pager.width / 4) &&
+                it.box.top >= pager.top + pager.height * 0.25 && it.box.height in 1..(pager.height / 5)
+        }
+        fun stacked(side: List<UiNode>) = side.map { it.box.top / (pager.height / 40 + 1) }.distinct().size >= 3
+        return stacked(buttons.filter { it.box.left >= pager.left + pager.width * 0.75 }) ||
+            stacked(buttons.filter { it.box.right <= pager.left + pager.width * 0.25 })
+    }
+
+    private const val TIKTOK_TABS = 0.055
 
     private fun isLarge(b: Box, screen: Box) =
         b.width >= screen.width * 0.9 && b.height >= screen.height * 0.6
