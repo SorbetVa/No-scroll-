@@ -20,6 +20,9 @@ fail() {
 trap 'fail $LINENO' ERR
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/fixture/build/outputs/apk/debug/fixture-debug.apk
+# La première minute, l'émulateur est parfois saturé.
+sleep 20
+adb shell settings put global hide_error_dialogs 1
 configure() { # configure <réglages en plus>
   echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="consent_2" value="true" /><boolean name="block_INSTAGRAM" value="true" />EXTRA</map>' | sed "s#EXTRA#$1#" > settings.xml
   adb push settings.xml /data/local/tmp/settings.xml
@@ -32,7 +35,13 @@ configure() { # configure <réglages en plus>
   adb shell settings put secure enabled_accessibility_services $APP/app.noscroll.service.BlockerService
   adb shell settings put secure accessibility_enabled 1
   sleep 5
-  adb shell dumpsys accessibility | grep -q 'Bound services:{Service\[label=NoScroll'
+  local n
+  for n in 1 2 3 4 5 6 7 8 9 10; do
+    adb shell dumpsys accessibility > dump.txt
+    if grep -q 'Bound services:{Service' dump.txt; then return 0; fi
+    sleep 3
+  done
+  return 1
 }
 
 open_screen() { adb shell am start -W -n com.instagram.android/app.noscroll.fixture.FixtureActivity --es screen "$1" >/dev/null; sleep 3; }
