@@ -36,4 +36,5 @@
     <string name="sure_stay">わかった、がんばる</string>
     <string name="sure_yes">はい、意志が弱いです</string>
     <string name="locked_toast">残念！約束したよね？</string>
+    <string name="leave_app">%1$s を閉じる</string>
 </resources>

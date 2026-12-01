@@ -59,7 +59,7 @@ interface ScreenView {
 
 sealed interface Screen {
     /** Lecteur vertical de vidéos courtes ; [box] est la zone à couvrir. [sheet] : commentaires ouverts par-dessus. */
-    data class Viewer(val box: Box, val sheet: Boolean = false) : Screen
+    data class Viewer(val box: Box, val sheet: Boolean = false, val home: Boolean = false) : Screen
     data object Conversation : Screen
     data object Other : Screen
 }
@@ -68,7 +68,7 @@ sealed interface Action {
     data object Nothing : Action
 
     /** Couvrir entièrement la vidéo. */
-    data class Veil(val box: Box) : Action
+    data class Veil(val box: Box, val home: Boolean = false) : Action
 
     /** Laisser voir la vidéo mais intercepter les glissements. */
     data class Shield(val box: Box) : Action

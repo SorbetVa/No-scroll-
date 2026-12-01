@@ -36,4 +36,5 @@
     <string name="sure_stay">Bon, je tiens</string>
     <string name="sure_yes">Oui, j\'ai zéro volonté</string>
     <string name="locked_toast">Bien tenté ! Tu t\'es engagé, tu te souviens ?</string>
+    <string name="leave_app">Quitter %1$s</string>
 </resources>

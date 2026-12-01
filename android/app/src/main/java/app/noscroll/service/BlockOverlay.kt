@@ -62,7 +62,10 @@ class BlockOverlay(
     private var view: View? = null
     private var shown: Box? = null
 
-    fun veil(box: Box) {
+    /** [quitApp] : nom de l'appli si « retour » n'y a pas de sens, sinon null. */
+    fun veil(box: Box, quitApp: String?) {
+        veil.findViewById<Button>(R.id.leave).text =
+            if (quitApp == null) service.getString(R.string.leave) else service.getString(R.string.leave_app, quitApp)
         if (!place(veil, box, "NoScrollVeil", PixelFormat.OPAQUE)) return
         if (ValueAnimator.areAnimatorsEnabled()) veil.findViewById<LogoView>(R.id.logo).play()
         audio.requestAudioFocus(focus)

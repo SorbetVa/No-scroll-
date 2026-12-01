@@ -36,4 +36,5 @@
     <string name="sure_stay">Na gut, ich halte durch</string>
     <string name="sure_yes">Ja, ich habe null Willenskraft</string>
     <string name="locked_toast">Netter Versuch! Du hast es versprochen, weißt du noch?</string>
+    <string name="leave_app">%1$s verlassen</string>
 </resources>

@@ -11,6 +11,7 @@ class Session {
     private var travelled = 0
     private var scrolledAway = false
     private var sheet = false
+    private var home = false
 
     /** Depuis quand une autre vidéo est partiellement visible. */
     private var straddlingSince: Long? = null
@@ -43,6 +44,7 @@ class Session {
                 if (viewerSince == null) viewerSince = now
                 viewer = screen.box
                 sheet = screen.sheet
+                home = screen.home
                 straddlingSince?.let { if (now - it >= STRADDLE_MS) scrolledAway = true }
                 return decide(rules)
             }
@@ -74,7 +76,7 @@ class Session {
         val box = viewer ?: return Action.Nothing
         val allowed = !rules.blocked || (if (fromConversation) rules.allowReceived else rules.allowFirst)
         return when {
-            !allowed || scrolledAway -> Action.Veil(box)
+            !allowed || scrolledAway -> Action.Veil(box, home)
             sheet -> Action.Nothing
             else -> Action.Shield(box)
         }
@@ -90,6 +92,7 @@ class Session {
         straddlingSince = null
         viewer = null
         sheet = false
+        home = false
     }
 
     companion object {

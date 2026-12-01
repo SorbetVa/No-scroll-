@@ -25,14 +25,17 @@ object Detector {
     }
 
     /** Le défilement vient-il du lecteur, et pas des commentaires ou d'un carrousel ? */
-    fun isViewerScroll(app: TargetApp, sourceId: String?, source: Box, viewer: Box): Boolean = when (app) {
+    fun isViewerScroll(app: TargetApp, sourceId: String?, parentId: String?, source: Box, viewer: Box): Boolean = when (app) {
         TargetApp.INSTAGRAM -> sourceId in instagramViewer
         TargetApp.YOUTUBE -> sourceId in youtubeViewer
-        else -> listOf(
-            source.left - viewer.left, source.right - viewer.right,
-            source.top - viewer.top, source.bottom - viewer.bottom,
-        ).all { abs(it) <= viewer.height * 0.08 }
+        // « viewpager » nomme aussi les pagers horizontaux : seul celui du fil a ce parent.
+        TargetApp.TIKTOK ->
+            if (sourceId == "viewpager") parentId in tiktokViewer else sameBox(source, viewer)
+        TargetApp.FACEBOOK -> sameBox(source, viewer)
     }
+
+    private fun sameBox(a: Box, b: Box) =
+        listOf(a.left - b.left, a.right - b.right, a.top - b.top, a.bottom - b.bottom).all { abs(it) <= b.height * 0.08 }
 
     private fun byIds(view: ScreenView, viewer: List<String>, thread: List<String>): Screen {
         for (id in viewer) {
@@ -51,7 +54,7 @@ object Detector {
             val node = view.byId(id).firstOrNull { it.visible && isLarge(it.box, view.box) } ?: continue
             // Les onglets sont dessinés par-dessus le bas du fil, sous un nom illisible.
             val tabs = view.box.bottom - (view.box.height * TIKTOK_TABS).toInt()
-            return Screen.Viewer(node.box.copy(bottom = minOf(node.box.bottom, tabs)))
+            return Screen.Viewer(node.box.copy(bottom = minOf(node.box.bottom, tabs)), home = true)
         }
         return byStructure(view.tree, conversations = true)
     }

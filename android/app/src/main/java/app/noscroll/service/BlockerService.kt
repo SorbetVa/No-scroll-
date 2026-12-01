@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import app.noscroll.BuildConfig
+import app.noscroll.R
 import app.noscroll.Settings
 import app.noscroll.core.Action
 import app.noscroll.core.Box
@@ -29,6 +30,7 @@ class BlockerService : AccessibilityService() {
     private var lastScan = 0L
     private var scanPending = false
     private var interval = SLOW_SCAN_MS
+    private var quit = false
     private var misses = 0
     private var burstUntil = 0L
 
@@ -89,14 +91,17 @@ class BlockerService : AccessibilityService() {
             return
         }
         misses = 0
-        val app = TargetApp.of(root.packageName) ?: return hide()
+        val app = TargetApp.of(root.packageName)
+        // Application quittée : sa session ne doit pas reprendre comme si de rien n'était.
+        for ((other, session) in sessions) if (other != app) session.onScreen(settings.rules(other), Screen.Other, lastScan)
+        if (app == null) return hide()
         val rules = settings.rules(app)
         if (!rules.blocked) {
             sessions.getValue(app).onScreen(rules, Screen.Other, lastScan)
             return hide()
         }
         val screen = Detector.detect(app, LiveScreen(root))
-        apply(sessions.getValue(app).onScreen(rules, screen, lastScan))
+        apply(app, sessions.getValue(app).onScreen(rules, screen, lastScan))
         val now = SystemClock.uptimeMillis()
         trace { "scan $screen ${now - lastScan}ms" }
         // Cadence rapide tant qu'un lecteur peut surgir ; lente quand il est déjà là ou que l'analyse est lourde.
@@ -109,22 +114,27 @@ class BlockerService : AccessibilityService() {
         val viewer = session.viewer ?: return
         val source = event.source ?: return
         val id = source.viewIdResourceName?.substringAfter(":id/")
-        if (!Detector.isViewerScroll(app, id, source.box(), viewer)) return
+        val parentId = source.parent?.viewIdResourceName?.substringAfter(":id/")
+        if (!Detector.isViewerScroll(app, id, parentId, source.box(), viewer)) return
         trace { "scroll $id from=${event.fromIndex} to=${event.toIndex}" }
         val deltaY = if (Build.VERSION.SDK_INT >= 28) event.scrollDeltaY else 0
         val action = session.onViewerScroll(
             settings.rules(app), event.fromIndex, event.toIndex, deltaY, event.eventTime,
         )
-        if (action is Action.Veil) return apply(action)
+        if (action is Action.Veil) return apply(app, action)
         // Revérifie une fois le doigt relevé, au cas où la liste s'arrête entre deux vidéos.
         handler.removeCallbacks(settledScan)
         handler.postDelayed(settledScan, Session.STRADDLE_MS + 30)
     }
 
-    private fun apply(action: Action) {
+    private fun apply(app: TargetApp, action: Action) {
         when (action) {
             Action.Nothing -> return hide()
-            is Action.Veil -> overlay.veil(action.box)
+            is Action.Veil -> {
+                // Sur le fil principal de TikTok, revenir en arrière ne mène nulle part.
+                quit = action.home
+                overlay.veil(action.box, if (quit) getString(R.string.app_tiktok) else null)
+            }
             // Clavier ouvert : l'utilisateur écrit un commentaire.
             is Action.Shield -> if (keyboardOpen()) return hide() else overlay.shield(action.box)
         }
@@ -138,7 +148,7 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun leave() {
-        performGlobalAction(GLOBAL_ACTION_BACK)
+        performGlobalAction(if (quit) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
         handler.removeCallbacks(recheck)
         handler.postDelayed(recheck, RECHECK_MS)
     }

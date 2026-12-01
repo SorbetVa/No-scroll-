@@ -44,7 +44,7 @@ class CoreTest {
     private fun pager(box: Box, child: UiNode) = UiNode(cls = "androidx.viewpager.widget.ViewPager", box = box, scrollable = true, children = listOf(child))
 
     @Test fun `fil tiktok par identifiant, onglets laisses libres`() = assertEquals(
-        Screen.Viewer(Box(0, 0, 1080, 2268)),
+        Screen.Viewer(Box(0, 0, 1080, 2268), home = true),
         detect(TargetApp.TIKTOK, tree(UiNode("view_pager_layout_wrapper", box = full))),
     )
 
@@ -161,9 +161,9 @@ class CoreTest {
     }
 
     @Test fun `defilement des commentaires ignore`() {
-        assertTrue(Detector.isViewerScroll(TargetApp.INSTAGRAM, "clips_viewer_view_pager", full, full))
-        assertTrue(!Detector.isViewerScroll(TargetApp.INSTAGRAM, "comments", full, full))
-        assertTrue(!Detector.isViewerScroll(TargetApp.TIKTOK, null, Box(0, 800, 1080, 2400), full))
+        assertTrue(Detector.isViewerScroll(TargetApp.INSTAGRAM, "clips_viewer_view_pager", null, full, full))
+        assertTrue(!Detector.isViewerScroll(TargetApp.INSTAGRAM, "comments", null, full, full))
+        assertTrue(!Detector.isViewerScroll(TargetApp.TIKTOK, null, null, Box(0, 800, 1080, 2400), full))
     }
 
     @Test fun `verrou insensible au changement d'heure, survit au redemarrage`() {
@@ -192,5 +192,10 @@ class CoreTest {
         assertEquals(shield, s.onViewerScroll(first, -1, -1, 900, 300))
         assertEquals(shield, s.onScreen(first, viewer, 3000))
         assertEquals(veil, s.onViewerScroll(first, -1, -1, 400, 4000))
+    }
+
+    @Test fun `pager horizontal de tiktok ignore`() {
+        assertTrue(!Detector.isViewerScroll(TargetApp.TIKTOK, "viewpager", "isg", full, full))
+        assertTrue(Detector.isViewerScroll(TargetApp.TIKTOK, "viewpager", "view_pager_layout_wrapper", full, full))
     }
 }

@@ -41,4 +41,5 @@
     <string name="sure_stay">Fine, I\'ll hold on</string>
     <string name="sure_yes">Yes, I have no willpower</string>
     <string name="locked_toast">Nice try! You made a promise, remember?</string>
+    <string name="leave_app">Quit %1$s</string>
 </resources>
